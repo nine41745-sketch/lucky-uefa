@@ -8,11 +8,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 2.7.7 -->
-<script>console.log("App Version: 2.7.7");</script>
+<!-- App Version: 2.7.8 -->
+<script>console.log("App Version: 2.7.8");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
-// ── v2.7.7: safe localStorage ───────────────────────────────────
+// ── v2.7.8: safe localStorage ───────────────────────────────────
 // localStorage อาจ throw ได้ (พื้นที่เต็ม QuotaExceededError / เบราว์เซอร์ปิดการเก็บข้อมูล)
 // ถ้าไม่ดักไว้ saveMonth()/saveDay() จะหยุดกลางคันก่อนส่งขึ้น Firebase ทำให้ข้อมูลไม่ถูก sync
 // helper ทั้งสามจึงไม่ throw เด็ดขาด และเตือนผู้ใช้ครั้งเดียวต่อ session เมื่อเขียนไม่สำเร็จ
@@ -1239,7 +1239,7 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
         &nbsp;·&nbsp;
         <span class="last-upd" id="lastUpdated">-</span>
       </div>
-      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.7.7</div>
+      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.7.8</div>
     </div>
     <div class="header-right">
       <select class="month-select" id="monthSel" onchange="switchMonth()"><option value="2569-06">มิถุนายน 2569</option><option value="2569-07">กรกฎาคม 2569</option><option value="2569-08">สิงหาคม 2569</option></select>
@@ -2193,7 +2193,7 @@ function renderCharts(){
   }
 }
 
-// v2.7.7: renderTable() สร้างแถวใหม่ทั้งหมดทุกครั้ง (sync จากอีกเครื่อง / แก้ไข / สลับมุมมอง)
+// v2.7.8: renderTable() สร้างแถวใหม่ทั้งหมดทุกครั้ง (sync จากอีกเครื่อง / แก้ไข / สลับมุมมอง)
 // เดิมไฮไลต์ .sel หายแต่ window._selAmts ยังเก็บ key + ยอดเก่าไว้ แถบรวมยอดจึงไม่ตรงกับที่เห็น
 // ตอนนี้หลัง render ทุกครั้งจะ sync selection กับ DOM ใหม่: ใส่ไฮไลต์คืน อัปเดตยอดเป็นค่าล่าสุด
 // และตัดรายการที่ไม่มีบนจอแล้วทิ้ง (ยกเว้นตอนกำลังค้นหา ที่แถวถูกซ่อนชั่วคราวเท่านั้น)
@@ -4798,11 +4798,13 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
-  {v:'2.7.7',date:'2569-11-30',time:'15:36',notes:[
-    '🎨 เปลี่ยนสีประจำตัวเจนจากชมพูเป็นม่วงสด เพื่อแยกจากสีนายชัดขึ้น โดยคืนสีและการทำงานอื่นทุกจุดเป็น v2.7.6',
-    '🧮 คลิกเลือกยอดนายออกเองและเจนออกเองในแต่ละวันเพื่อรวมข้ามวันหรือรวมกับยอดที่เลือกอื่นได้ ผ่านแถบรวมยอด/หารสอง/คัดลอกเดิม โดยไม่เปลี่ยนข้อมูลหรือสูตรคงเหลือ',
+  {v:'2.7.8',date:'2569-11-30',time:'15:36',notes:[
     '🐛 ยอดที่เลือกไว้ไม่หลุดไฮไลต์อีกเมื่อตารางรีเฟรช (sync จากอีกเครื่อง/แก้ไข/สลับมุมมอง) ยอดรวมอัปเดตตามตัวเลขล่าสุด และตัดรายการที่ไม่อยู่บนจอแล้วออกอัตโนมัติ',
     '🛡️ ถ้าบันทึกลงเครื่องไม่สำเร็จ (พื้นที่เบราว์เซอร์เต็ม/ถูกปิด) ระบบยังส่งข้อมูลขึ้น Cloud ต่อตามปกติ และแจ้งเตือนหนึ่งครั้ง แทนการหยุดทำงานกลางคัน'
+  ]},
+  {v:'2.7.7',date:'2569-10-10',notes:[
+    '🎨 เปลี่ยนสีประจำตัวเจนจากชมพูเป็นม่วงสด เพื่อแยกจากสีนายชัดขึ้น โดยคืนสีและการทำงานอื่นทุกจุดเป็น v2.7.6',
+    '🧮 คลิกเลือกยอดนายออกเองและเจนออกเองในแต่ละวันเพื่อรวมข้ามวันหรือรวมกับยอดที่เลือกอื่นได้ ผ่านแถบรวมยอด/หารสอง/คัดลอกเดิม โดยไม่เปลี่ยนข้อมูลหรือสูตรคงเหลือ'
   ]},
   {v:'2.7.6',date:'2569-10-09',notes:[
     '💳 เพิ่มรายการ นายออกเอง / เจนออกเอง พร้อมเพิ่ม แก้ไข ลบ และยอดรวมรายวัน–รายเดือน แยกจากรายการจ่ายปกติ',
