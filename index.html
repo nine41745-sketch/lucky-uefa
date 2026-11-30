@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 2.8.1 -->
-<script>console.log("App Version: 2.8.1");</script>
+<!-- App Version: 2.9.0 -->
+<script>console.log("App Version: 2.9.0");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -1241,7 +1241,7 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
         &nbsp;·&nbsp;
         <span class="last-upd" id="bkStatus" onclick="openSnapshots()" style="cursor:pointer;" title="สถานะสำรองข้อมูลรายวัน (กดเพื่อดูสำเนา)">💾 สำรอง: -</span>
       </div>
-      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.8.1</div>
+      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.9.0</div>
     </div>
     <div class="header-right">
       <select class="month-select" id="monthSel" onchange="switchMonth()"><option value="2569-06">มิถุนายน 2569</option><option value="2569-07">กรกฎาคม 2569</option><option value="2569-08">สิงหาคม 2569</option></select>
@@ -1254,12 +1254,14 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
       <button class="btn btn-success" onclick="openAddMonthModal()">📅 เดือนใหม่</button>
       <button class="btn btn-secondary btn-hide-mobile" onclick="openCatsModal()" title="จัดการหมวดหมู่">🏷️ หมวด</button>
       <button class="btn btn-secondary btn-hide-mobile" onclick="exportData()" title="ส่งออกข้อมูลเป็นไฟล์ JSON">💾 Export</button>
+      <button class="btn btn-secondary btn-hide-mobile" onclick="openCsvModal()" title="ส่งออกเป็นไฟล์ CSV เปิดใน Excel / Google Sheets">📊 CSV</button>
       <label class="btn btn-secondary btn-hide-mobile" style="cursor:pointer;" title="นำเข้าข้อมูลจากไฟล์ JSON">📂 Import<input type="file" accept=".json" onchange="importData(event)" style="display:none;"></label>
       <button class="btn btn-firebase fb-on" id="fbBtn" onclick="openFbModal()" title="ตั้งค่า Firebase Sync">☁️ Sync <span id="fbStatus" title="ซิงค์แล้ว ✓">🟢</span></button>
       <button class="btn btn-secondary" id="moreBtn" onclick="toggleMobileMenu()" style="display:none;">⋯</button>
       <div id="mobileMenu" style="display:none;position:fixed;top:54px;right:12px;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:8px;z-index:150;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.5);">
         <button class="btn btn-secondary" onclick="openCatsModal();closeMobileMenu()" style="width:100%;margin-bottom:6px;text-align:left;">🏷️ จัดการหมวด</button>
         <button class="btn btn-secondary" onclick="exportData();closeMobileMenu()" style="width:100%;margin-bottom:6px;text-align:left;">💾 Export</button>
+        <button class="btn btn-secondary" onclick="openCsvModal();closeMobileMenu()" style="width:100%;margin-bottom:6px;text-align:left;">📊 CSV</button>
         <label class="btn btn-secondary" style="width:100%;cursor:pointer;text-align:left;margin-bottom:6px;">📂 Import<input type="file" accept=".json" onchange="importData(event);closeMobileMenu()" style="display:none;"></label>
       </div>
       <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">☀️ สว่าง</button>
@@ -1654,6 +1656,17 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
     <div id="snapList" style="max-height:50vh;overflow-y:auto;margin-bottom:14px;"></div>
     <div class="modal-acts">
       <button class="btn btn-secondary" onclick="hideModal(&#39;snapModal&#39;)">ปิด</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="csvModal">
+  <div class="modal" style="max-width:420px;">
+    <h3>📊 ส่งออกเป็น CSV</h3>
+    <div style="font-size:12px;color:#64748b;margin:6px 0 14px;">ได้ไฟล์ .csv ภาษาไทย เปิดใน Excel / Google Sheets ได้ทันที หนึ่งแถวต่อหนึ่งรายการ (รายรับ รายจ่าย ออกเอง โดนบิด)</div>
+    <button class="btn btn-primary" id="csvBtnMonth" onclick="exportCsv('month')" style="display:block;width:100%;margin-bottom:8px;"></button>
+    <button class="btn btn-secondary" onclick="exportCsv('all')" style="display:block;width:100%;margin-bottom:14px;">ทุกเดือน</button>
+    <div class="modal-acts">
+      <button class="btn btn-secondary" onclick="hideModal(&#39;csvModal&#39;)">ปิด</button>
     </div>
   </div>
 </div>
@@ -4487,6 +4500,62 @@ function restoreFromBackup(){
 }
 // ─────────────────────────────────────────────────────────────────
 
+// ── v2.9.0: EXPORT CSV ────────────────────────────────────────
+// หนึ่งแถวต่อหนึ่งรายการ: วันที่(ค.ศ.), เดือน(พ.ศ.), ประเภท, รายการ, หมวดหมู่, นาย, เจน
+//  - รายรับ: นาย/เจน = รายรับของแต่ละคน
+//  - รายจ่าย: ตามรายการ (nai/jen) + หมวดหมู่
+//  - ออกเอง: จำนวนอยู่ในคอลัมน์ของคนที่จ่าย
+//  - โดนบิด: หักทั้งสองคนเท่ากัน (ตรงกับสูตรคงเหลือ = รายรับ − รายจ่าย − โดนบิด)
+// ใส่ BOM ให้ Excel อ่านภาษาไทยถูก, ใช้ CRLF, escape เครื่องหมายคำพูด, และกัน CSV/formula injection
+// (ข้อความที่ขึ้นต้นด้วย = + - @ จะถูกนำหน้าด้วย ' เพื่อไม่ให้ Excel ตีความเป็นสูตร)
+function _csvCell(v){
+  if(v===null||v===undefined)return'';
+  let s=String(v);
+  if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+  return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function buildCsv(monthKeys){
+  const rows=[['วันที่ (ค.ศ.)','เดือน (พ.ศ.)','ประเภท','รายการ','หมวดหมู่','นาย (฿)','เจน (฿)']];
+  const num=n=>(typeof n==='number'&&Number.isFinite(n))?n:0;
+  monthKeys.forEach(mk=>{
+    const m=DB[mk];
+    if(!m||typeof m!=='object'||m._sync?.state==='deleted'||!m.days)return;
+    const mm=/^(\d{4})-(\d{2})$/.exec(mk);if(!mm)return;
+    const ce=parseInt(mm[1],10)-543;
+    Object.keys(m.days).map(Number).filter(Number.isFinite).sort((a,b)=>a-b).forEach(d=>{
+      const day=m.days[d];
+      if(!day||typeof day!=='object'||day._sync?.state==='deleted')return;
+      const date=ce+'-'+mm[2]+'-'+String(d).padStart(2,'0');
+      const add=(type,name,cat,nai,jen)=>rows.push([date,mk,type,name,cat,nai,jen]);
+      const incN=num(day.incomeNai??day.income),incJ=num(day.incomeJen??day.income);
+      if(incN||incJ)add('รายรับ','','',incN,incJ);
+      (day.items||[]).forEach(i=>{if(i)add('รายจ่าย',i.name||'',i.cat||'',num(i.nai),num(i.jen));});
+      personalExpenseList(day).forEach(i=>add('ออกเอง',i.name,'',i.person==='nai'?num(i.amount):0,i.person==='jen'?num(i.amount):0));
+      const ded=num(day.deducted);
+      if(ded)add('โดนบิด','','',ded,ded);
+    });
+  });
+  return '\uFEFF'+rows.map(r=>r.map(_csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function openCsvModal(){
+  const b=document.getElementById('csvBtnMonth');
+  if(b)b.textContent='เดือนนี้ ('+((DB[curMonth]&&DB[curMonth].name)||curMonth)+')';
+  showModal('csvModal');
+}
+function exportCsv(scope){
+  const keys=scope==='all'?Object.keys(DB).sort():[curMonth];
+  const csv=buildCsv(keys);
+  if(csv.split('\r\n').length<=2){alert('ไม่มีข้อมูลให้ส่งออก');return;}
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const t=new Date(),p=n=>String(n).padStart(2,'0');
+  a.href=url;
+  a.download='LuckyUefa_'+(scope==='all'?'all_'+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate()):curMonth)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  hideModal('csvModal');
+}
 // EXPORT
 function exportData(){
   const json=JSON.stringify(DB,null,2);
@@ -4914,6 +4983,9 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'2.9.0',date:'2569-11-30',time:'17:45',notes:[
+    '📊 ส่งออกเป็น CSV: ปุ่ม 📊 CSV ที่แถบด้านบน (และเมนู ⋯ บนมือถือ) เลือกส่งออกเฉพาะเดือนนี้หรือทุกเดือน ได้ไฟล์ภาษาไทยเปิดใน Excel / Google Sheets ได้ทันที หนึ่งแถวต่อหนึ่งรายการ (รายรับ รายจ่าย ออกเอง โดนบิด) ไม่เปลี่ยนข้อมูลหรือสูตรเดิม'
+  ]},
   {v:'2.8.1',date:'2569-11-30',time:'17:00',notes:[
     '💾 แสดงสถานะสำรองข้อมูลรายวันบนหน้าจอ: ที่ส่วนหัวมีข้อความ "สำรองวันนี้แล้ว" หรือ "สำรองไม่สำเร็จ (สาเหตุ)" กดเพื่อเปิดรายการสำเนาได้ จะได้รู้ทันทีโดยไม่ต้องเปิดคอนโซล'
   ]},
