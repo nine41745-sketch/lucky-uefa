@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 2.8.0 -->
-<script>console.log("App Version: 2.8.0");</script>
+<!-- App Version: 2.8.1 -->
+<script>console.log("App Version: 2.8.1");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -1238,8 +1238,10 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
         <span class="date-today" id="todayDate"></span>
         &nbsp;·&nbsp;
         <span class="last-upd" id="lastUpdated">-</span>
+        &nbsp;·&nbsp;
+        <span class="last-upd" id="bkStatus" onclick="openSnapshots()" style="cursor:pointer;" title="สถานะสำรองข้อมูลรายวัน (กดเพื่อดูสำเนา)">💾 สำรอง: -</span>
       </div>
-      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.8.0</div>
+      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.8.1</div>
     </div>
     <div class="header-right">
       <select class="month-select" id="monthSel" onchange="switchMonth()"><option value="2569-06">มิถุนายน 2569</option><option value="2569-07">กรกฎาคม 2569</option><option value="2569-08">สิงหาคม 2569</option></select>
@@ -1648,6 +1650,7 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
   <div class="modal" style="max-width:480px;">
     <h3>🕘 สำเนาสำรองรายวัน</h3>
     <div style="font-size:12px;color:#64748b;margin:6px 0 12px;">สร้างอัตโนมัติวันละครั้งเมื่อเปิดแอป เก็บย้อนหลัง 14 วัน เลือกวันที่ต้องการเพื่อกู้คืน</div>
+    <div id="snapStatus" style="font-size:12px;color:#94a3b8;margin-bottom:8px;"></div>
     <div id="snapList" style="max-height:50vh;overflow-y:auto;margin-bottom:14px;"></div>
     <div class="modal-acts">
       <button class="btn btn-secondary" onclick="hideModal(&#39;snapModal&#39;)">ปิด</button>
@@ -3972,16 +3975,36 @@ function _bkWrite(key,data,gate){
     return db.ref('lucky_uefa_backups/'+key).set({createdAt:info.createdAt,months:months,data:data})
       .then(()=>{_bkPrune();return true;})
       .catch(e=>{meta.remove().catch(()=>{});throw e;});
-  }).catch(e=>{console.warn('Backup snapshot skipped ('+key+'):',e&&e.code||e);return false;});
+  }).catch(e=>{_bkLastError=(e&&(e.code||e.message))||'unknown';console.warn('Backup snapshot skipped ('+key+'):',e&&e.code||e);return false;});
+}
+// v2.8.1: แสดงสถานะการสำรองรายวันบนหน้าจอ (ส่วนหัว + หน้าต่างสำเนา) ไม่ต้องเปิดคอนโซล
+let _bkLastError=null;
+function _bkSetStatus(kind,msg){
+  const txt={ok:'💾 สำรองวันนี้แล้ว',pending:'💾 กำลังสำรอง...',skip:'💾 สำรองวันนี้แล้ว (มีสำเนาอยู่)',empty:'💾 ข้ามการสำรอง (ยังไม่มีข้อมูล)',err:'⚠️ สำรองไม่สำเร็จ'+(msg?' ('+msg+')':'')}[kind]||'💾 สำรอง: -';
+  window._bkStatusText=txt;
+  const el=document.getElementById('bkStatus');
+  if(el){el.textContent=txt;el.style.color=kind==='err'?'#f87171':'';}
+  const el2=document.getElementById('snapStatus');
+  if(el2){el2.textContent=txt;}
 }
 function _bkDailySnapshot(cloudData){
-  try{_bkWrite(_bkDayKey(),JSON.parse(JSON.stringify(cloudData)),true);}catch(e){}
+  try{
+    const copy=JSON.parse(JSON.stringify(cloudData));
+    if(!Object.keys(copy).length){_bkSetStatus('empty');return;}
+    _bkLastError=null;_bkSetStatus('pending');
+    _bkWrite(_bkDayKey(),copy,true).then(ok=>{
+      if(ok)_bkSetStatus('ok');
+      else if(_bkLastError)_bkSetStatus('err',_bkLastError);
+      else _bkSetStatus('skip');
+    });
+  }catch(e){_bkSetStatus('err',e&&e.message);}
 }
 function openSnapshots(){
   const db=window._fbDb;
   const box=document.getElementById('snapList');
   box.textContent='กำลังโหลด...';
   showModal('snapModal');
+  const ss=document.getElementById('snapStatus');if(ss)ss.textContent=window._bkStatusText||'💾 สำรอง: -';
   if(!db){box.textContent='ยังไม่ได้เชื่อมต่อ Firebase';return;}
   db.ref('lucky_uefa_backup_meta').once('value').then(s=>{
     const v=s.val()||{};const keys=Object.keys(v).sort().reverse();
@@ -4891,6 +4914,9 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'2.8.1',date:'2569-11-30',time:'17:00',notes:[
+    '💾 แสดงสถานะสำรองข้อมูลรายวันบนหน้าจอ: ที่ส่วนหัวมีข้อความ "สำรองวันนี้แล้ว" หรือ "สำรองไม่สำเร็จ (สาเหตุ)" กดเพื่อเปิดรายการสำเนาได้ จะได้รู้ทันทีโดยไม่ต้องเปิดคอนโซล'
+  ]},
   {v:'2.8.0',date:'2569-11-30',time:'16:10',notes:[
     '🕘 สำรองข้อมูลอัตโนมัติรายวัน: ทุกวันที่เปิดแอปครั้งแรก ระบบเก็บสำเนาข้อมูลทั้งหมดไว้บน Firebase (ฟรี ใช้ฐานข้อมูลเดิม) เก็บย้อนหลัง 14 วัน กู้คืนได้ที่ปุ่ม 🕘 สำเนารายวัน ในหน้าต่างเชื่อมต่อ Firebase และเก็บสำเนา \"ก่อนกู้คืน\" ไว้ให้ก่อนทุกครั้ง'
   ]},
