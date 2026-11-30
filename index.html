@@ -12,6 +12,21 @@
 <script>console.log("App Version: 2.7.7");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
+// ── v2.7.7: safe localStorage ───────────────────────────────────
+// localStorage อาจ throw ได้ (พื้นที่เต็ม QuotaExceededError / เบราว์เซอร์ปิดการเก็บข้อมูล)
+// ถ้าไม่ดักไว้ saveMonth()/saveDay() จะหยุดกลางคันก่อนส่งขึ้น Firebase ทำให้ข้อมูลไม่ถูก sync
+// helper ทั้งสามจึงไม่ throw เด็ดขาด และเตือนผู้ใช้ครั้งเดียวต่อ session เมื่อเขียนไม่สำเร็จ
+let _lsWarned=false;
+function _lsSet(k,v){
+  try{localStorage.setItem(k,v);return true;}
+  catch(e){
+    console.error('localStorage write failed ('+k+'):',e&&e.name);
+    if(!_lsWarned){_lsWarned=true;setTimeout(()=>alert('⚠️ บันทึกข้อมูลลงเครื่องนี้ไม่สำเร็จ (พื้นที่เก็บข้อมูลของเบราว์เซอร์อาจเต็มหรือถูกปิดไว้)\nระบบยังส่งข้อมูลขึ้น Cloud ตามปกติถ้าเชื่อมต่ออยู่'),0);}
+    return false;
+  }
+}
+function _lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function _lsRemove(k){try{localStorage.removeItem(k);}catch(e){}}
 // ── SECURITY: HTML escaping ─────────────────────────────────────
 // BUG-001 fix: ใช้ escape ตัวเดียวที่ปลอดภัยทั้งใน text-content context และ
 // HTML attribute-value context (2 context เดียวที่ user-controlled text ในไฟล์นี้
@@ -82,12 +97,12 @@ window._scratchInFlight=window._scratchInFlight||{};
 (function(){
   window._scratchUnsynced=window._scratchUnsynced||{};
   try{
-    const saved=JSON.parse(localStorage.getItem('bh_scratch_unsynced')||'[]');
+    const saved=JSON.parse(_lsGet('bh_scratch_unsynced')||'[]');
     if(Array.isArray(saved))saved.forEach(k=>{window._scratchUnsynced[k]=true;});
   }catch(e){}
 })();
 function _persistScratchUnsynced(){
-  try{localStorage.setItem('bh_scratch_unsynced',JSON.stringify(Object.keys(window._scratchUnsynced)));}catch(e){}
+  try{_lsSet('bh_scratch_unsynced',JSON.stringify(Object.keys(window._scratchUnsynced)));}catch(e){}
 }
 // v2.7.3 FINAL GATE FIX (BLOCKER 2): revision counter ต่อ key (mo_d) — bump ทุกครั้งที่มี edit ใหม่เข้ามา
 // (saveScratchTopics) หรือวันนี้ถูกลบ (deleteDay/deleteCurrentMonth/remote delete adoption) แต่ละ
@@ -184,7 +199,7 @@ function saveScratchTopics(d){
     topics.push({title:el.querySelector('.scratch-topic-title').value||'',nai:el.querySelector('.scratch-ta-nai').value||'',jen:el.querySelector('.scratch-ta-jen').value||''});
   });
   day.scratchTopics=topics;
-  localStorage.setItem('bh_data2',JSON.stringify(DB));
+  _lsSet('bh_data2',JSON.stringify(DB));
   updateScratchDayTotal(d);
   const key=mo+'_'+d;
   window._scratchDirty[key]=true;
@@ -253,7 +268,7 @@ function _scratchFlushSave(mo,d){
       // แก้ไว้ด้วย) เข้า local DB ตอนนี้
       if(committedDay&&DB[mo]&&DB[mo].days){
         DB[mo].days[d]=committedDay;
-        localStorage.setItem('bh_data2',JSON.stringify(DB));
+        _lsSet('bh_data2',JSON.stringify(DB));
       }
       delete window._scratchDirty[key];
       delete window._scratchRetryCount[key];
@@ -403,7 +418,7 @@ function loadQuickNoteOnce(){
   _qnLoaded=true;
   _qnDirty=false;
   _qnEditVersion=0;
-  const localVal=localStorage.getItem('bh_quick_note');
+  const localVal=_lsGet('bh_quick_note');
   const ta=document.getElementById('qnTextarea');
   if(ta&&localVal)ta.value=localVal;
   if(window._fbNotesRef){
@@ -413,7 +428,7 @@ function loadQuickNoteOnce(){
         // overwrite เฉพาะตอนที่ไม่มี unsaved local changes ค้างอยู่ (!_qnDirty) และไม่ได้ focus อยู่
         if(!_qnDirty&&document.activeElement!==ta){
           ta.value=n.content;
-          localStorage.setItem('bh_quick_note',n.content);
+          _lsSet('bh_quick_note',n.content);
         }
       }
       if(n&&n.updatedAt){
@@ -439,7 +454,7 @@ function onQuickNoteInput(){
   _qnEditVersion++;
   setQuickNoteStatus('⚪ กำลังพิมพ์...');
   const ta=document.getElementById('qnTextarea');
-  localStorage.setItem('bh_quick_note',ta.value);
+  _lsSet('bh_quick_note',ta.value);
   if(_qnDebounceTimer)clearTimeout(_qnDebounceTimer);
   _qnDebounceTimer=setTimeout(saveQuickNoteNow,1500);
 }
@@ -447,7 +462,7 @@ function saveQuickNoteNow(){
   const ta=document.getElementById('qnTextarea');
   if(!ta)return;
   setQuickNoteStatus('🟡 กำลังบันทึก...');
-  localStorage.setItem('bh_quick_note',ta.value);
+  _lsSet('bh_quick_note',ta.value);
   // snapshot เนื้อหา+เวอร์ชัน ณ ตอนเริ่ม save — ใช้เช็คตอน save เสร็จว่ามีการพิมพ์ใหม่แทรกเข้ามาระหว่างนั้นไหม
   const savingValue=ta.value;
   const savingVersion=_qnEditVersion;
@@ -495,7 +510,7 @@ function clearQuickNote(){
   if(!confirm('ลบโน้ตทั้งหมด?'))return;
   const ta=document.getElementById('qnTextarea');
   if(ta)ta.value='';
-  localStorage.removeItem('bh_quick_note');
+  _lsRemove('bh_quick_note');
   saveQuickNoteNow();
 }
 </script>
@@ -519,18 +534,18 @@ function _markSessionActivity(force=false){
   if(!_mainAppVisible())return;
   const now=Date.now();
   if(force || (now-_lastActivityPersistMs)>=5000){
-    localStorage.setItem(ACTIVITY_STORAGE_KEY,String(now));
+    _lsSet(ACTIVITY_STORAGE_KEY,String(now));
     _lastActivityPersistMs=now;
   }
 }
 
 function _clearSessionActivity(){
-  localStorage.removeItem(ACTIVITY_STORAGE_KEY);
+  _lsRemove(ACTIVITY_STORAGE_KEY);
   _lastActivityPersistMs=0;
 }
 
 function _sessionIdleExpired(){
-  const raw=localStorage.getItem(ACTIVITY_STORAGE_KEY);
+  const raw=_lsGet(ACTIVITY_STORAGE_KEY);
   if(!raw)return false;
   const last=Number(raw);
   if(!Number.isFinite(last)||last<=0)return false;
@@ -1717,12 +1732,12 @@ function formatThaiTS(ms){
 // แม้ผู้ใช้จะสลับเดือนที่กำลังดูอยู่ (curMonth) ไปแล้วก่อนกด Undo ก็ตาม
 function saveMonth(monthKey){
   const _nowMs=Date.now();
-  localStorage.setItem('bh_save_ts',String(_nowMs));
+  _lsSet('bh_save_ts',String(_nowMs));
   // Fix 1+2: เก็บ updatedAt ต่อเดือน (ไม่ใส่ที่ DB root) + ส่ง Firebase แบบ granular path
   if(monthKey&&DB[monthKey]){
     DB[monthKey].updatedAt=_nowMs;
   }
-  localStorage.setItem('bh_data2',JSON.stringify(DB));
+  _lsSet('bh_data2',JSON.stringify(DB));
   // ไม่เขียนเวลาจากนาฬิกาเครื่องลง DOM/localStorage แล้ว — #lastUpdated จะอัปเดตจาก
   // Firebase Server Timestamp เท่านั้น (ผ่าน _fbSettingsRef listener ด้านล่าง) เพื่อให้ทุกเครื่องตรงกันเป๊ะ
   if(window._fbRef&&monthKey&&DB[monthKey]){
@@ -1768,7 +1783,7 @@ function save(){ saveMonth(curMonth); }
 // RECREATE_STALE_SUPERSEDED ที่ไม่เรียก onSettled เลยทั้ง true/false เพราะไม่ใช่ผลของ attempt นั้นจริง)
 function saveDay(monthKey,dayNum,onSettled){
   const _nowMs=Date.now();
-  localStorage.setItem('bh_save_ts',String(_nowMs));
+  _lsSet('bh_save_ts',String(_nowMs));
   const mon=DB[monthKey];
   const dayObj=(mon&&mon.days)?mon.days[dayNum]:undefined;
   if(mon){
@@ -1777,7 +1792,7 @@ function saveDay(monthKey,dayNum,onSettled){
     // ไม่ใช้ตัดสิน merge เป็นหลักอีกต่อไป (ดู svTs ด้านล่าง + จุดเทียบใน _fbRef.on('value'))
     if(dayObj)dayObj.updatedAt=_nowMs;
   }
-  localStorage.setItem('bh_data2',JSON.stringify(DB));
+  _lsSet('bh_data2',JSON.stringify(DB));
   if(!window._fbRef||!monthKey){
     if(window._fbSettingsRef){window._fbSettingsRef.child('lastUpdatedMs').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});}
     if(onSettled)onSettled(true);
@@ -1842,7 +1857,7 @@ function _fbPushAll(){
 // ตอนนี้: (1) ไม่ auto-push ที่นี่อีกต่อไป (รอ Firebase sync ครั้งแรกให้เช็คก่อนที่ _fbRef.on('value'))
 // (2) กรณี corrupt จะสำรอง string เดิมไว้ + ตั้ง flag ไว้แจ้งผู้ใช้ ไม่ใช่ปฏิบัติเหมือนข้อมูลจริง
 function load(){
-  const s=localStorage.getItem('bh_data2')||localStorage.getItem('bh_data');
+  const s=_lsGet('bh_data2')||_lsGet('bh_data');
   if(!s){
     // State A: ยังไม่เคยมีข้อมูล local เลย (เพิ่งติดตั้งใหม่จริงๆ)
     DB=JSON.parse(JSON.stringify(SEED));
@@ -1854,7 +1869,7 @@ function load(){
     }catch(e){
       // State B: localStorage มีข้อมูลอยู่แต่ parse ไม่ได้ (เสีย/corrupt)
       console.error('bh_data2 corrupted, ไม่สามารถ parse ได้:',e);
-      try{localStorage.setItem('bh_data2_corrupted_backup',s);}catch(e2){}
+      try{_lsSet('bh_data2_corrupted_backup',s);}catch(e2){}
       DB=JSON.parse(JSON.stringify(SEED));
       window._dataState='corrupted';
     }
@@ -1873,7 +1888,7 @@ const LOGIN_EMAIL='nine41745@gmail.com';
 // แต่ client จะไม่ boot แอปให้ Firebase UID อื่น
 const AUTHORIZED_UID='Yz980sZpOfgsxTipCSJBwxgfrmA3';
 const FIREBASE_CONFIG={apiKey:"AIzaSyDDMCDV4wQ2QdzK8mKt6aZoGfheRQx5wjg",authDomain:"lucky-uefa.firebaseapp.com",databaseURL:"https://lucky-uefa-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"lucky-uefa",storageBucket:"lucky-uefa.firebasestorage.app",messagingSenderId:"100470145520",appId:"1:100470145520:web:c7d542230145eae58f5d35",measurementId:"G-BQ25934S2Z"};
-localStorage.setItem('fb_config',JSON.stringify(FIREBASE_CONFIG));
+_lsSet('fb_config',JSON.stringify(FIREBASE_CONFIG));
 if(typeof firebase!=='undefined'&&!window._fbApp){
   window._fbApp=firebase.initializeApp(FIREBASE_CONFIG,'bh_sync');
   window._fbAuth=firebase.auth(window._fbApp);
@@ -1892,12 +1907,12 @@ function bootApp(){
     setTimeout(()=>alert('⚠️ พบว่าข้อมูลที่บันทึกไว้ในเครื่องนี้เสียหาย (อ่านไม่ได้)\nระบบได้สำรองไฟล์เดิมไว้ใน localStorage key "bh_data2_corrupted_backup" แล้ว (ยังไม่ลบทิ้ง)\nถ้าเชื่อมต่อ Cloud sync อยู่ ระบบจะพยายามดึงข้อมูลจริงจาก Cloud กลับมาให้อัตโนมัติ'),300);
   }
   // Restore last updated from localStorage
-  const _savedTs=localStorage.getItem('bh_last_updated');
+  const _savedTs=_lsGet('bh_last_updated');
   if(_savedTs){const _lu=document.getElementById('lastUpdated');if(_lu)_lu.textContent=_savedTs;}
   // Show today's date
   updateCurrentDate();
   // Apply saved theme
-  applyTheme(localStorage.getItem('bh_theme')||'dark');
+  applyTheme(_lsGet('bh_theme')||'dark');
   const sfc=getSavedFbConfig();
   if(sfc)initFirebaseDB(sfc);
 }
@@ -2178,7 +2193,26 @@ function renderCharts(){
   }
 }
 
-function renderTable(){
+// v2.7.7: renderTable() สร้างแถวใหม่ทั้งหมดทุกครั้ง (sync จากอีกเครื่อง / แก้ไข / สลับมุมมอง)
+// เดิมไฮไลต์ .sel หายแต่ window._selAmts ยังเก็บ key + ยอดเก่าไว้ แถบรวมยอดจึงไม่ตรงกับที่เห็น
+// ตอนนี้หลัง render ทุกครั้งจะ sync selection กับ DOM ใหม่: ใส่ไฮไลต์คืน อัปเดตยอดเป็นค่าล่าสุด
+// และตัดรายการที่ไม่มีบนจอแล้วทิ้ง (ยกเว้นตอนกำลังค้นหา ที่แถวถูกซ่อนชั่วคราวเท่านั้น)
+function renderTable(){_renderTableRows();_syncSelWithDom();}
+function _syncSelWithDom(){
+  if(!window._selAmts||!window._selAmts.length)return;
+  const searching=!!(document.getElementById('searchInp')?.value||'').trim();
+  window._selAmts=window._selAmts.filter(x=>{
+    const el=document.getElementById('amt-'+x.key);
+    if(!el)return searching;
+    const mt=/,(-?[0-9.eE+-]+),\s*\d+\)\s*$/.exec(el.getAttribute('onclick')||'');
+    const v=mt?Number(mt[1]):NaN;
+    if(!Number.isFinite(v))return false;
+    x.val=v;el.classList.add('sel');
+    return true;
+  });
+  updateSelBar();
+}
+function _renderTableRows(){
   const m=DB[curMonth];if(!m)return;
   document.getElementById('monthLabel').textContent=DB[curMonth].name;
   const days=m.days||{};
@@ -2306,7 +2340,7 @@ async function _commitPersonalExpense(ctx,action){
     const committed=result.snapshot.val()?.days?.[ctx.dayNum];
     if(committed&&DB[ctx.month]?.days?.[ctx.dayNum]){
       DB[ctx.month].days[ctx.dayNum]={...DB[ctx.month].days[ctx.dayNum],personalExpenses:committed.personalExpenses||[]};
-      localStorage.setItem('bh_data2',JSON.stringify(DB));
+      _lsSet('bh_data2',JSON.stringify(DB));
     }
     updateSyncBadge('ok');renderAll();setTimeout(()=>{if(curMonth===ctx.month)expandDay(ctx.dayNum);},50);
     return true;
@@ -2617,8 +2651,8 @@ function saveNewDay(){
   // ขึ้น cloud ได้เลย — นี่คือ regression ที่ต้องแก้รอบนี้
   const _ndWasExistingLive=!!_ndExistingBefore&&!_recreateGuardHas('days',_ndKey)&&!_recreateGuardHas('months',_ndMonth);
   DB[_ndMonth].days[_ndDay]={incomeNai:incNai,incomeJen:incJen,deducted:ded,items:_ndExistingBefore?.items||[]};
-  localStorage.setItem('bh_data2',JSON.stringify(DB));
-  localStorage.setItem('bh_save_ts',String(Date.now()));
+  _lsSet('bh_data2',JSON.stringify(DB));
+  _lsSet('bh_save_ts',String(Date.now()));
   hideModal('addDayModal');renderAll();setTimeout(()=>expandDay(_ndDay),80);
   const _ndSnapshot=DB[_ndMonth].days[_ndDay];
   if(_ndWasExistingLive){
@@ -2711,8 +2745,8 @@ function deleteDay(d){
   // BUG-011 fix: เคลียร์ selection ทิ้งด้วย เผื่อมี item ของวันนี้ถูกเลือกค้างอยู่ใน selection bar
   clearSel();
   if(DB[deletedMonth])DB[deletedMonth].updatedAt=Date.now();
-  localStorage.setItem('bh_data2',JSON.stringify(DB));
-  localStorage.setItem('bh_save_ts',String(Date.now()));
+  _lsSet('bh_data2',JSON.stringify(DB));
+  _lsSet('bh_save_ts',String(Date.now()));
   // ARCHITECTURE PASS (FINAL): state ที่ authoritative อยู่ที่ node เดียวกับข้อมูลเอง
   // (lucky_uefa/{mo}/days/{d}) แทนที่จะเป็น .remove() บน data path + เขียน tombstone แยกที่
   // lucky_uefa_settings/deletedDays (2 path ที่ไม่ sync กันแบบ atomic คือต้นตอ race ทุกรอบก่อนหน้า)
@@ -2754,8 +2788,8 @@ function saveNewMonth(){
     _recreateGuardReset('months',_nmKey);
   }
   _recreateGuardAdd('months',_nmKey);
-  localStorage.setItem('bh_data2',JSON.stringify(DB));
-  localStorage.setItem('bh_save_ts',String(Date.now()));
+  _lsSet('bh_data2',JSON.stringify(DB));
+  _lsSet('bh_save_ts',String(Date.now()));
   hideModal('addMonthModal');buildMonthSel();curMonth=key;document.getElementById('monthSel').value=key;renderAll();
   const _nmSnapshot=DB[_nmKey];
   // หมายเหตุ: การเคลียร์ guard เมื่อสำเร็จจริง (confirmed-flushed) ทำอยู่ภายใน _recreateMonthGo แล้วจุดเดียว
@@ -2817,7 +2851,7 @@ function saveNewMonth(){
 // clearly new intentional recreate decision may capture Y"
 function _loadRecreateGuard(){
   try{
-    const raw=JSON.parse(localStorage.getItem('bh_recreate_guard')||'{}');
+    const raw=JSON.parse(_lsGet('bh_recreate_guard')||'{}');
     window._recreateGuard={
       days:_normalizeGuardMap(raw.days),
       months:_normalizeGuardMap(raw.months)
@@ -2836,7 +2870,7 @@ function _normalizeGuardMap(v){
 }
 function _persistRecreateGuard(){
   try{
-    localStorage.setItem('bh_recreate_guard',JSON.stringify({
+    _lsSet('bh_recreate_guard',JSON.stringify({
       days:window._recreateGuard.days,
       months:window._recreateGuard.months
     }));
@@ -3278,11 +3312,11 @@ function _liveEditScratchTx(mo,d,scratchTopics){
 //   (ไม่ใช่ false, ไม่ใช่ failure — แค่ไม่มีงานให้ทำ) สองเคสนี้ต้องไม่ปนกัน
 function saveScratchCloud(monthKey,dayNum,onSettled,onFinally){
   const _nowMs=Date.now();
-  localStorage.setItem('bh_save_ts',String(_nowMs));
+  _lsSet('bh_save_ts',String(_nowMs));
   const mon=DB[monthKey];
   const dayObj=(mon&&mon.days)?mon.days[dayNum]:undefined;
   if(mon){ mon.updatedAt=_nowMs; if(dayObj)dayObj.updatedAt=_nowMs; }
-  localStorage.setItem('bh_data2',JSON.stringify(DB));
+  _lsSet('bh_data2',JSON.stringify(DB));
   if(!monthKey||!dayObj){
     // วันนี้หายไปจากเครื่องแล้วจริง (หรือ monthKey ไม่ถูกต้อง) — ไม่มีอะไรให้ sync ต่อ ถือเป็น no-op
     // สำเร็จ (ในทางปฏิบัติ _scratchFlushSave เช็คเงื่อนไขนี้ไว้ก่อนเรียกมาถึงที่นี่อยู่แล้ว จุดนี้เป็นแค่
@@ -3537,15 +3571,15 @@ function _reRunRecreateMonth(mo,content,guardKey,onSettled,onFinally){
   });
 }
 function getDeletedMonths(){
-  try{return JSON.parse(localStorage.getItem('bh_deleted_months'))||[];}catch(e){return [];}
+  try{return JSON.parse(_lsGet('bh_deleted_months'))||[];}catch(e){return [];}
 }
 function addDeletedMonth(mo){
   const list=getDeletedMonths();
-  if(!list.includes(mo)){list.push(mo);localStorage.setItem('bh_deleted_months',JSON.stringify(list));}
+  if(!list.includes(mo)){list.push(mo);_lsSet('bh_deleted_months',JSON.stringify(list));}
 }
 function clearDeletedMonth(mo){
   const list=getDeletedMonths().filter(x=>x!==mo);
-  localStorage.setItem('bh_deleted_months',JSON.stringify(list));
+  _lsSet('bh_deleted_months',JSON.stringify(list));
 }
 // LEGACY (vestigial): ฟังก์ชัน tombstone-tree read/write ต่อไปนี้ (addDeletedMonthRemote/
 // clearDeletedMonthRemote/isMonthTombstoned สำหรับเดือน และชุดเดียวกันสำหรับวันด้านล่าง) ของรอบก่อนหน้า
@@ -3554,17 +3588,17 @@ function clearDeletedMonth(mo){
 // lucky_uefa_settings/deletedDays และ deletedMonths บน Firebase (ถ้ามีข้อมูลทดสอบค้างจากรอบก่อนๆ ของ
 // branch นี้) จะไม่ถูกอ่าน/เขียนโดยโค้ดชุดนี้อีกต่อไป ไม่กระทบอะไร (ไม่เคย push/deploy จริงมาก่อน)
 function getDeletedDays(){
-  try{return JSON.parse(localStorage.getItem('bh_deleted_days'))||[];}catch(e){return [];}
+  try{return JSON.parse(_lsGet('bh_deleted_days'))||[];}catch(e){return [];}
 }
 function addDeletedDay(mo,d){
   const key=mo+':'+d;
   const list=getDeletedDays();
-  if(!list.includes(key)){list.push(key);localStorage.setItem('bh_deleted_days',JSON.stringify(list));}
+  if(!list.includes(key)){list.push(key);_lsSet('bh_deleted_days',JSON.stringify(list));}
 }
 function clearDeletedDay(mo,d){
   const key=mo+':'+d;
   const list=getDeletedDays().filter(x=>x!==key);
-  localStorage.setItem('bh_deleted_days',JSON.stringify(list));
+  _lsSet('bh_deleted_days',JSON.stringify(list));
 }
 function deleteCurrentMonth(){
   if(!curMonth||!DB[curMonth])return;
@@ -3596,7 +3630,7 @@ function deleteCurrentMonth(){
   delete DB[curMonth];
   // BUG-011 fix: เคลียร์ selection (window._selAmts) ทิ้งด้วย เพราะอ้างอิง item/วันที่ของเดือนที่เพิ่งลบ
   clearSel();
-  localStorage.setItem('bh_data2',JSON.stringify(DB));
+  _lsSet('bh_data2',JSON.stringify(DB));
   // ARCHITECTURE PASS (FINAL): เขียน DELETED tombstone ที่ node เดียวกับข้อมูล (lucky_uefa/{mo}) ผ่าน
   // transaction() แบบไม่มีเงื่อนไข (delete ชนะเสมอ) แทน .remove() + tombstone แยกที่ settings tree
   // (เหตุผลเดียวกับ deleteDay() ด้านบนทุกประการ — ดูคอมเมนต์ใหญ่เหนือ _loadRecreateGuard)
@@ -3626,7 +3660,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 
 // ── DYNAMIC CATEGORIES ─────────────────────────────
 function initCats(){
-  try{_catsData=JSON.parse(localStorage.getItem('bh_cats'))||DEFAULT_CATS_DATA.map(c=>({...c}));}
+  try{_catsData=JSON.parse(_lsGet('bh_cats'))||DEFAULT_CATS_DATA.map(c=>({...c}));}
   catch(e){_catsData=DEFAULT_CATS_DATA.map(c=>({...c}));}
   CATS=_catsData.map(c=>c.name);
   CAT_EMOJI={};CAT_CLS={};
@@ -3639,7 +3673,7 @@ function syncSettingsToFirebase(){
   const settings={cats:_catsData,budget:getBudget(),lastUpdatedMs:firebase.database.ServerValue.TIMESTAMP};
   window._fbDb.ref('lucky_uefa_settings').update(settings).catch(e=>console.error('Settings sync error:',e));
 }
-function saveCatsData(){localStorage.setItem('bh_cats',JSON.stringify(_catsData));initCats();syncSettingsToFirebase();}
+function saveCatsData(){_lsSet('bh_cats',JSON.stringify(_catsData));initCats();syncSettingsToFirebase();}
 function rebuildCatSelects(){
   document.querySelectorAll('.cat-select').forEach(sel=>{
     const val=sel.value;
@@ -3747,8 +3781,8 @@ function clearSearch(){
 }
 
 // ── BUDGET ─────────────────────────────────────────
-function getBudget(){try{return JSON.parse(localStorage.getItem('bh_budget'))||{};}catch(e){return{};}}
-function saveBudget(b){localStorage.setItem('bh_budget',JSON.stringify(b));syncSettingsToFirebase();}
+function getBudget(){try{return JSON.parse(_lsGet('bh_budget'))||{};}catch(e){return{};}}
+function saveBudget(b){_lsSet('bh_budget',JSON.stringify(b));syncSettingsToFirebase();}
 // BLOCKER-1 fix: entry point ที่ inline onchange จริงๆ เรียก — รับ "index" ของหมวดหมู่ใน CATS
 // (ตัวเลขล้วน ไม่ใช่ข้อความที่ผู้ใช้แก้ไขได้) แล้วค่อย resolve เป็นชื่อจริงในนี้ ก่อนส่งต่อ updateBudget()
 // เดิมที่ inline handler embed ชื่อหมวด (ข้อความดิบ) ตรงๆ เป็นช่องโหว่ JS-injection (ดูคอมเมนต์ที่ renderBudget)
@@ -3853,7 +3887,7 @@ function renderBudget(){
 }
 
 // ─── FIREBASE SYNC ────────────────────────────────────────────────
-function getSavedFbConfig(){try{return JSON.parse(localStorage.getItem('fb_config'));}catch(e){return null;}}
+function getSavedFbConfig(){try{return JSON.parse(_lsGet('fb_config'));}catch(e){return null;}}
 
 function updateSyncBadge(state){
   const el=document.getElementById('fbStatus');if(!el)return;
@@ -3886,7 +3920,7 @@ function reconnectFirebase(){
   if(typeof firebase==='undefined'){
     alert('❌ Firebase SDK ยังไม่โหลด\nกรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');return;
   }
-  localStorage.setItem('fb_config',JSON.stringify(FIREBASE_CONFIG));
+  _lsSet('fb_config',JSON.stringify(FIREBASE_CONFIG));
   initFirebaseDB(FIREBASE_CONFIG);
   hideModal('fbModal');
 }
@@ -3922,7 +3956,7 @@ function initFirebaseDB(config){
       // ไม่ว่าจะ focus อยู่หรือไม่ก็ตาม ส่วน sync ปกติจากอีกเครื่อง (ไม่มี unsaved changes ค้าง) ยังทำงานตามเดิม
       if(ta&&!_qnDirty&&document.activeElement!==ta&&typeof n.content==='string'&&ta.value!==n.content){
         ta.value=n.content;
-        localStorage.setItem('bh_quick_note',n.content);
+        _lsSet('bh_quick_note',n.content);
       }
       if(n.updatedAt&&!window._qnSaving){
         setQuickNoteStatus('🟢 บันทึกแล้วเมื่อ '+formatThaiTS(n.updatedAt).split('· ')[1]);
@@ -4155,9 +4189,9 @@ function initFirebaseDB(config){
         // ฝั่ง) เพื่อให้ทำงานตั้งแต่ snapshot แรกสุดหลัง reload ด้วย ไม่ต้องรอ snapshot รอบถัดไป
         if(typeof _scratchResweepUnsynced==='function')_scratchResweepUnsynced();
         if(_fbChanged){
-          if(Object.keys(DB).length>0)localStorage.setItem('bh_data_backup',JSON.stringify(DB));
-          localStorage.setItem('bh_data2',JSON.stringify(DB));
-          localStorage.setItem('bh_save_ts',String(Date.now()));
+          if(Object.keys(DB).length>0)_lsSet('bh_data_backup',JSON.stringify(DB));
+          _lsSet('bh_data2',JSON.stringify(DB));
+          _lsSet('bh_save_ts',String(Date.now()));
           // v2.7.3 FIX (SCRATCH FOCUS-LOSS): ถ้ามี scratch pad กำลัง dirty/รอ debounced save อยู่ (ไม่ว่า
           // วันไหนในเดือนไหนก็ตาม) ห้ามเรียก renderAll() รอบนี้ — renderTable() rebuild <tr id="ir-d">
           // ทั้งแถวทิ้งแล้วสร้างใหม่ทุกครั้ง ถ้าแถวที่กำลังพิมพ์ scratch อยู่โดน rebuild จะทำลาย textarea ที่
@@ -4227,8 +4261,8 @@ function initFirebaseDB(config){
           // แล้วเข้าใจผิดว่า "กู้คืน/init สำเร็จ" ทั้งที่ cloud ยังไม่มีข้อมูลจริงอยู่เลย
           window._fbRef.set(DB).then(()=>{
             window._dataState='ok';
-            localStorage.setItem('bh_data2',JSON.stringify(DB));
-            localStorage.setItem('bh_save_ts',String(Date.now()));
+            _lsSet('bh_data2',JSON.stringify(DB));
+            _lsSet('bh_save_ts',String(Date.now()));
           }).catch(()=>{
             console.error('Push ข้อมูลเริ่มต้น (SEED) ขึ้น Firebase ล้มเหลว — local ยังใช้งานได้ปกติ แต่ยังไม่ sync ขึ้น cloud');
           });
@@ -4243,7 +4277,7 @@ function initFirebaseDB(config){
             const _txt='อัพเดท '+formatThaiTS(ms);
             const _lu=document.getElementById('lastUpdated');
             if(_lu)_lu.textContent=_txt;
-            localStorage.setItem('bh_last_updated',_txt);
+            _lsSet('bh_last_updated',_txt);
           }
         }).catch(()=>{});
       }
@@ -4263,25 +4297,25 @@ function initFirebaseDB(config){
         const _txt='อัพเดท '+formatThaiTS(s.lastUpdatedMs);
         const _lu=document.getElementById('lastUpdated');
         if(_lu)_lu.textContent=_txt;
-        localStorage.setItem('bh_last_updated',_txt);
+        _lsSet('bh_last_updated',_txt);
       } else if(s.lastUpdated){
         // รองรับข้อมูลเก่าที่ยังเป็น string (ก่อนอัปเดตเป็น server timestamp)
         const _lu=document.getElementById('lastUpdated');
         if(_lu)_lu.textContent=s.lastUpdated;
-        localStorage.setItem('bh_last_updated',s.lastUpdated);
+        _lsSet('bh_last_updated',s.lastUpdated);
       }
       if(s.cats&&Array.isArray(s.cats)){
         const incoming=JSON.stringify(s.cats);
         if(incoming!==JSON.stringify(_catsData)){
           _catsData=s.cats;
-          localStorage.setItem('bh_cats',JSON.stringify(_catsData));
+          _lsSet('bh_cats',JSON.stringify(_catsData));
           initCats();renderAll();
         }
       }
       if(s.budget&&typeof s.budget==='object'){
         const incoming=JSON.stringify(s.budget);
-        if(incoming!==(localStorage.getItem('bh_budget')||'{}')){
-          localStorage.setItem('bh_budget',JSON.stringify(s.budget));
+        if(incoming!==(_lsGet('bh_budget')||'{}')){
+          _lsSet('bh_budget',JSON.stringify(s.budget));
           if(curTab==='budget')renderBudget();
         }
       }
@@ -4316,19 +4350,19 @@ function disconnectFirebase(){
   // ซ้ำ ซึ่ง Firebase SDK จะ throw "Firebase App named 'bh_sync' already exists" (SDK ยังจำ instance
   // เดิมไว้ภายในแม้เราจะ null ตัวแปรของเราเองก็ตาม) — เก็บ window._fbApp ไว้เฉยๆ แค่ off() listeners พอ
   window._fbDb=null;
-  localStorage.removeItem('fb_config');
+  _lsRemove('fb_config');
   updateSyncBadge('off');
   hideModal('fbModal');
 }
 function restoreFromBackup(){
-  const backup=localStorage.getItem('bh_data_backup');
+  const backup=_lsGet('bh_data_backup');
   if(!backup){alert('❌ ไม่พบข้อมูลสำรอง');return;}
   try{
     const restored=JSON.parse(backup);
     const months=Object.keys(restored).length;
     if(!confirm(`กู้คืนข้อมูลสำรองล่าสุด?\n(มี ${months} เดือน)\n⚠️ ข้อมูลปัจจุบันจะถูกแทนที่`))return;
     DB=restored;
-    localStorage.setItem('bh_data2',JSON.stringify(DB));
+    _lsSet('bh_data2',JSON.stringify(DB));
     _fbPushAll(); // Restore ทั้งหมด → full push
     buildMonthSel();renderAll();
     hideModal('fbModal');
@@ -4448,7 +4482,7 @@ function importData(e){
       }
       if(!confirm(`นำเข้าข้อมูล ${Object.keys(imported).length} เดือน?\n⚠️ ข้อมูลปัจจุบันจะถูกแทนที่ทั้งหมด`))return;
       DB=imported;
-      localStorage.setItem('bh_data2',JSON.stringify(DB));
+      _lsSet('bh_data2',JSON.stringify(DB));
       _fbPushAll(); // Import ทั้งหมด → full push
       buildMonthSel();renderAll();
       alert('✅ นำเข้าข้อมูลสำเร็จ!');
@@ -4477,7 +4511,7 @@ function applyTheme(theme){
   document.body.classList.toggle('light-mode',isLight);
   const btn=document.getElementById('themeToggleBtn');
   if(btn)btn.textContent=isLight?'🌙 มืด':'☀️ สว่าง';
-  localStorage.setItem('bh_theme',theme);
+  _lsSet('bh_theme',theme);
   // Re-render charts with correct colors
   try{renderCharts();}catch(e){}
   if(curTab==='trends')try{renderTrends();}catch(e){}
@@ -4707,8 +4741,8 @@ function saveMultiItems(){
 }
 
 // ── TEMPLATES ──────────────────────────────────────────────────
-function getTemplates(){try{return JSON.parse(localStorage.getItem('bh_templates'))||[];}catch(e){return[];}}
-function saveTemplates(list){localStorage.setItem('bh_templates',JSON.stringify(list));}
+function getTemplates(){try{return JSON.parse(_lsGet('bh_templates'))||[];}catch(e){return[];}}
+function saveTemplates(list){_lsSet('bh_templates',JSON.stringify(list));}
 function renderTplChips(){
   const el=document.getElementById('tplChips');if(!el)return;
   const list=getTemplates();
@@ -4764,9 +4798,11 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
-  {v:'2.7.7',date:'2569-10-10',notes:[
+  {v:'2.7.7',date:'2569-11-30',time:'15:36',notes:[
     '🎨 เปลี่ยนสีประจำตัวเจนจากชมพูเป็นม่วงสด เพื่อแยกจากสีนายชัดขึ้น โดยคืนสีและการทำงานอื่นทุกจุดเป็น v2.7.6',
-    '🧮 คลิกเลือกยอดนายออกเองและเจนออกเองในแต่ละวันเพื่อรวมข้ามวันหรือรวมกับยอดที่เลือกอื่นได้ ผ่านแถบรวมยอด/หารสอง/คัดลอกเดิม โดยไม่เปลี่ยนข้อมูลหรือสูตรคงเหลือ'
+    '🧮 คลิกเลือกยอดนายออกเองและเจนออกเองในแต่ละวันเพื่อรวมข้ามวันหรือรวมกับยอดที่เลือกอื่นได้ ผ่านแถบรวมยอด/หารสอง/คัดลอกเดิม โดยไม่เปลี่ยนข้อมูลหรือสูตรคงเหลือ',
+    '🐛 ยอดที่เลือกไว้ไม่หลุดไฮไลต์อีกเมื่อตารางรีเฟรช (sync จากอีกเครื่อง/แก้ไข/สลับมุมมอง) ยอดรวมอัปเดตตามตัวเลขล่าสุด และตัดรายการที่ไม่อยู่บนจอแล้วออกอัตโนมัติ',
+    '🛡️ ถ้าบันทึกลงเครื่องไม่สำเร็จ (พื้นที่เบราว์เซอร์เต็ม/ถูกปิด) ระบบยังส่งข้อมูลขึ้น Cloud ต่อตามปกติ และแจ้งเตือนหนึ่งครั้ง แทนการหยุดทำงานกลางคัน'
   ]},
   {v:'2.7.6',date:'2569-10-09',notes:[
     '💳 เพิ่มรายการ นายออกเอง / เจนออกเอง พร้อมเพิ่ม แก้ไข ลบ และยอดรวมรายวัน–รายเดือน แยกจากรายการจ่ายปกติ',
