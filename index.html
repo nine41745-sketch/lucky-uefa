@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 2.7.8 -->
-<script>console.log("App Version: 2.7.8");</script>
+<!-- App Version: 2.8.0 -->
+<script>console.log("App Version: 2.8.0");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -1239,7 +1239,7 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
         &nbsp;·&nbsp;
         <span class="last-upd" id="lastUpdated">-</span>
       </div>
-      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.7.8</div>
+      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.8.0</div>
     </div>
     <div class="header-right">
       <select class="month-select" id="monthSel" onchange="switchMonth()"><option value="2569-06">มิถุนายน 2569</option><option value="2569-07">กรกฎาคม 2569</option><option value="2569-08">สิงหาคม 2569</option></select>
@@ -1636,6 +1636,7 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
       <div class="modal-acts" style="justify-content:center;">
         <button class="btn btn-secondary" onclick="hideModal('fbModal')">ปิด</button>
         <button class="btn btn-warning btn-sm" onclick="restoreFromBackup()" title="กู้คืนจาก backup อัตโนมัติ">🔄 กู้คืน backup</button>
+        <button class="btn btn-warning btn-sm" onclick="openSnapshots()" title="กู้คืนสำเนารายวันย้อนหลัง 14 วัน">🕘 สำเนารายวัน</button>
         <button class="btn btn-danger" onclick="disconnectFirebase()">🔌 ยกเลิกการเชื่อมต่อ</button>
       </div>
     </div>
@@ -1643,6 +1644,16 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
 </div>
 
 <!-- CHANGELOG / VERSION HISTORY MODAL -->
+<div class="overlay" id="snapModal">
+  <div class="modal" style="max-width:480px;">
+    <h3>🕘 สำเนาสำรองรายวัน</h3>
+    <div style="font-size:12px;color:#64748b;margin:6px 0 12px;">สร้างอัตโนมัติวันละครั้งเมื่อเปิดแอป เก็บย้อนหลัง 14 วัน เลือกวันที่ต้องการเพื่อกู้คืน</div>
+    <div id="snapList" style="max-height:50vh;overflow-y:auto;margin-bottom:14px;"></div>
+    <div class="modal-acts">
+      <button class="btn btn-secondary" onclick="hideModal(&#39;snapModal&#39;)">ปิด</button>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="changelogModal">
   <div class="modal" style="max-width:520px;">
     <h3>📜 ประวัติเวอร์ชัน</h3>
@@ -3925,6 +3936,86 @@ function reconnectFirebase(){
   hideModal('fbModal');
 }
 
+// ── v2.8.0: สแนปช็อตสำรองรายวันบน Firebase (ฟรี ใช้ Realtime Database เดิม) ─────────
+// ทุกวัน (เวลาไทย) ที่เปิดแอปครั้งแรก เก็บสำเนาข้อมูลทั้งหมดที่ lucky_uefa_backups/{YYYY-MM-DD}
+// เก็บย้อนหลัง 14 วัน + สำเนา "ก่อนกู้คืน" ล่าสุด 3 ชุด; index เล็ก ๆ อยู่ที่ lucky_uefa_backup_meta
+// ใช้ transaction ที่ meta/{วัน} กันหลายเครื่องสร้างซ้ำ ถ้าเขียน snapshot ไม่สำเร็จ (เช่น Rules ไม่อนุญาต)
+// จะปล่อยผ่านเงียบ ๆ ไม่กระทบการทำงานหลัก
+const BACKUP_KEEP_DAILY=14,BACKUP_KEEP_PRE=3;
+function _bkDayKey(){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+function _bkPrune(){
+  const db=window._fbDb;if(!db)return;
+  db.ref('lucky_uefa_backup_meta').once('value').then(s=>{
+    const keys=Object.keys(s.val()||{}).sort().reverse();
+    const daily=keys.filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k));
+    const pre=keys.filter(k=>k.indexOf('pre_')===0);
+    daily.slice(BACKUP_KEEP_DAILY).concat(pre.slice(BACKUP_KEEP_PRE)).forEach(k=>{
+      db.ref('lucky_uefa_backups/'+k).remove().then(()=>db.ref('lucky_uefa_backup_meta/'+k).remove()).catch(()=>{});
+    });
+  }).catch(()=>{});
+}
+// คืน Promise<boolean> — true เมื่อเขียน snapshot สำเร็จ
+function _bkWrite(key,data,gate){
+  const db=window._fbDb;
+  if(!db||!data||typeof data!=='object')return Promise.resolve(false);
+  const months=Object.keys(data).length;
+  if(!months)return Promise.resolve(false);
+  const meta=db.ref('lucky_uefa_backup_meta/'+key);
+  const info={createdAt:Date.now(),months:months};
+  const claim=gate
+    ?meta.transaction(cur=>cur===null?info:undefined).then(r=>r.committed)
+    :meta.set(info).then(()=>true);
+  return claim.then(ok=>{
+    if(!ok)return false;
+    return db.ref('lucky_uefa_backups/'+key).set({createdAt:info.createdAt,months:months,data:data})
+      .then(()=>{_bkPrune();return true;})
+      .catch(e=>{meta.remove().catch(()=>{});throw e;});
+  }).catch(e=>{console.warn('Backup snapshot skipped ('+key+'):',e&&e.code||e);return false;});
+}
+function _bkDailySnapshot(cloudData){
+  try{_bkWrite(_bkDayKey(),JSON.parse(JSON.stringify(cloudData)),true);}catch(e){}
+}
+function openSnapshots(){
+  const db=window._fbDb;
+  const box=document.getElementById('snapList');
+  box.textContent='กำลังโหลด...';
+  showModal('snapModal');
+  if(!db){box.textContent='ยังไม่ได้เชื่อมต่อ Firebase';return;}
+  db.ref('lucky_uefa_backup_meta').once('value').then(s=>{
+    const v=s.val()||{};const keys=Object.keys(v).sort().reverse();
+    box.textContent='';
+    if(!keys.length){box.textContent='ยังไม่มีสำเนาสำรอง (จะสร้างอัตโนมัติวันละครั้งเมื่อเปิดแอป)';return;}
+    keys.forEach(k=>{
+      const b=document.createElement('button');
+      b.className='btn btn-secondary btn-sm';b.style.cssText='display:block;width:100%;text-align:left;margin-bottom:6px;';
+      const t=v[k]&&v[k].createdAt?formatThaiTS(v[k].createdAt):'';
+      b.textContent=(k.indexOf('pre_')===0?'↩️ ก่อนกู้คืน ':'📅 ')+k+(v[k]&&v[k].months?' · '+v[k].months+' เดือน':'')+(t?' · '+t:'');
+      b.onclick=()=>restoreSnapshot(k);
+      box.appendChild(b);
+    });
+  }).catch(()=>{box.textContent='❌ โหลดรายการสำรองไม่สำเร็จ (อาจไม่มีสิทธิ์ใน Firebase Rules)';});
+}
+function restoreSnapshot(key){
+  const db=window._fbDb;if(!db)return;
+  db.ref('lucky_uefa_backups/'+key).once('value').then(s=>{
+    const snap=s.val();
+    if(!snap||!snap.data||typeof snap.data!=='object'){alert('❌ ไม่พบข้อมูลในสำเนานี้');return;}
+    if(!confirm('กู้คืนสำเนา '+key+' ?\n(มี '+Object.keys(snap.data).length+' เดือน)\n⚠️ ข้อมูลปัจจุบันจะถูกแทนที่ ระบบจะเก็บสำเนา "ก่อนกู้คืน" ไว้ให้ก่อน'))return;
+    const d=new Date(),p=n=>String(n).padStart(2,'0');
+    const preKey='pre_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());
+    return _bkWrite(preKey,JSON.parse(JSON.stringify(DB)),false).then(ok=>{
+      if(!ok&&!confirm('⚠️ เก็บสำเนา "ก่อนกู้คืน" ไม่สำเร็จ ยังจะกู้คืนต่อไหม?'))return;
+      DB=snap.data;
+      _lsSet('bh_data2',JSON.stringify(DB));
+      _fbPushAll();
+      buildMonthSel();renderAll();
+      hideModal('snapModal');hideModal('fbModal');
+      alert('✅ กู้คืนสำเนา '+key+' สำเร็จ');
+    });
+  }).catch(()=>alert('❌ กู้คืนไม่สำเร็จ'));
+}
 function initFirebaseDB(config){
   try{
     if(typeof firebase==='undefined')return;
@@ -3967,6 +4058,8 @@ function initFirebaseDB(config){
       const _isFirstSync=!window._fbInitialSyncDone;
       window._fbInitialSyncDone=true;
       const data=snap.val();
+      // v2.8.0: สำรองรายวัน จากข้อมูล cloud ที่เพิ่งรับมา (ก่อน merge) — ทำเฉพาะ sync ครั้งแรกของการเชื่อมต่อ
+      if(_isFirstSync&&data&&typeof data==='object')_bkDailySnapshot(data);
       // BUG-007 fix: ถ้านี่คือ sync ครั้งแรกของการเชื่อมต่อ และข้อมูล local ตอนนี้คือ SEED/ข้อมูลเสีย
       // (ยังไม่ใช่ของจริงที่ผู้ใช้กรอก) ห้าม push อะไรขึ้น Firebase เลยในรอบนี้ — ให้แค่ "รับ" ข้อมูลจริง
       // จาก cloud เข้ามาก่อนเท่านั้น กัน SEED/ข้อมูลเสียไปทับข้อมูลจริงบน cloud ก่อนจะรู้ว่ามีอยู่จริงหรือไม่
@@ -4798,6 +4891,9 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'2.8.0',date:'2569-11-30',time:'16:10',notes:[
+    '🕘 สำรองข้อมูลอัตโนมัติรายวัน: ทุกวันที่เปิดแอปครั้งแรก ระบบเก็บสำเนาข้อมูลทั้งหมดไว้บน Firebase (ฟรี ใช้ฐานข้อมูลเดิม) เก็บย้อนหลัง 14 วัน กู้คืนได้ที่ปุ่ม 🕘 สำเนารายวัน ในหน้าต่างเชื่อมต่อ Firebase และเก็บสำเนา \"ก่อนกู้คืน\" ไว้ให้ก่อนทุกครั้ง'
+  ]},
   {v:'2.7.8',date:'2569-11-30',time:'15:36',notes:[
     '🐛 ยอดที่เลือกไว้ไม่หลุดไฮไลต์อีกเมื่อตารางรีเฟรช (sync จากอีกเครื่อง/แก้ไข/สลับมุมมอง) ยอดรวมอัปเดตตามตัวเลขล่าสุด และตัดรายการที่ไม่อยู่บนจอแล้วออกอัตโนมัติ',
     '🛡️ ถ้าบันทึกลงเครื่องไม่สำเร็จ (พื้นที่เบราว์เซอร์เต็ม/ถูกปิด) ระบบยังส่งข้อมูลขึ้น Cloud ต่อตามปกติ และแจ้งเตือนหนึ่งครั้ง แทนการหยุดทำงานกลางคัน'
