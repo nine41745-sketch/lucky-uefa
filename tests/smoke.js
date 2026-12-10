@@ -57,6 +57,7 @@
     tree={lucky_uefa:clone(db)};
     document.querySelectorAll('.overlay.on').forEach(el=>el.classList.remove('on'));
     try{clearSel();}catch(e){}
+    try{closeMoreMenu();}catch(e){}
     const si=document.getElementById('searchInp');if(si)si.value='';
     window._dataState='ok';
     try{initCats();}catch(e){}
@@ -158,4 +159,49 @@
     assert(!visible(document.getElementById('moreMenu')),'click-away did not close');
   });
   test('view toggle still works',()=>{document.getElementById('vt-jen').click();assert(viewPerson==='jen','viewPerson '+viewPerson);});
+  // --- Task 4: navigation + quick add ---
+  test('todayThai',()=>{
+    const r=__withDate('2026-12-11T20:00:00Z',()=>_todayThai());
+    assert(r.monthKey==='2569-12'&&r.day===12,'got '+JSON.stringify(r));
+  });
+  test('quickAdd existing day',()=>{
+    __withDate('2026-12-05T05:00:00Z',()=>quickAdd());
+    assert(document.getElementById('itemModal').classList.contains('on'),'item modal not open');
+    assert(editItemCtx&&editItemCtx.dayNum===5,'ctx '+JSON.stringify(editItemCtx));
+  });
+  test('quickAdd new day',()=>{
+    __withDate('2026-12-09T05:00:00Z',()=>quickAdd());
+    assert(document.getElementById('addDayModal').classList.contains('on'),'add day modal not open');
+    assert(document.getElementById('ndDay').value==='9','ndDay '+document.getElementById('ndDay').value);
+  });
+  test('quickAdd other month',()=>{
+    curMonth='2569-11';renderAll();
+    __withDate('2026-12-05T05:00:00Z',()=>quickAdd());
+    assert(document.getElementById('addDayModal').classList.contains('on'),'add day modal not open');
+    assert(document.getElementById('ndDay').value==='','ndDay '+document.getElementById('ndDay').value);
+  });
+  test('nav per width (phone)',()=>{
+    assert(visible(document.getElementById('bottomNav')),'bottomNav hidden');
+    assert(!visible(document.getElementById('sideNav')),'sideNav shown');
+    assert(!visible(document.querySelector('.tabs')),'tabs shown');
+    assert(visible(document.getElementById('fabAdd')),'fab hidden');
+  },{width:375});
+  test('nav per width (tablet)',()=>{
+    assert(visible(document.querySelector('.tabs')),'tabs hidden');
+    assert(!visible(document.getElementById('bottomNav')),'bottomNav shown');
+    assert(!visible(document.getElementById('sideNav')),'sideNav shown');
+    assert(visible(document.getElementById('fabAdd')),'fab hidden');
+  },{width:768});
+  test('nav per width (desktop)',()=>{
+    assert(visible(document.getElementById('sideNav')),'sideNav hidden');
+    assert(!visible(document.getElementById('bottomNav')),'bottomNav shown');
+    assert(!visible(document.querySelector('.tabs')),'tabs shown');
+  },{width:1280});
+  test('switchTab via nav',()=>{
+    document.querySelector('#bottomNav [data-tab=summary]').click();
+    assert(document.getElementById('tab-summary').classList.contains('active'),'summary not active');
+    assert([...document.querySelectorAll('[data-tab=summary]')].every(b=>b.classList.contains('active')),'nav state not synced');
+    switchTab('dashboard');
+  });
+  test('no horizontal overflow',()=>{assert(document.documentElement.scrollWidth<=window.innerWidth+1,'scrollWidth '+document.documentElement.scrollWidth);});
 })();
