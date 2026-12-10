@@ -407,4 +407,27 @@
     const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules];}catch(e){return [];}});
     assert(css.some(r=>r.media&&/prefers-reduced-motion/.test(r.media.mediaText)),'no prefers-reduced-motion rule');
   });
+  // --- v3.0.2 label colours + enter motion ---
+  test('labels coloured by meaning',()=>{
+    const col=s=>getComputedStyle(document.querySelector(s)).color;
+    const ref=c=>{const e=document.createElement('span');e.className=c;document.body.appendChild(e);const v=getComputedStyle(e).color;e.remove();return v;};
+    const want={'#dr-1 .dc-inc .dc-k':'c-income','#dr-1 .dc-ded .dc-k':'c-ded','#dr-1 .dc-nai .dc-k':'c-nai','#dr-1 .dc-jen .dc-k':'c-jen','#dr-1 .dc-own.dc-nai .dc-k':'c-nai','#dr-1 .dc-own.dc-jen .dc-k':'c-jen','#view-nai .sum-cell:nth-child(1) .sum-lbl':'c-income','#view-nai .sum-cell:nth-child(2) .sum-lbl':'c-expense'};
+    Object.entries(want).forEach(([s,c])=>{const el=document.querySelector(s);assert(el,'missing '+s);assert(col(s)===ref(c),s+' '+col(s)+' != '+c+' '+ref(c));});
+  });
+  test('cards float in on tab switch',()=>{
+    switchTab('summary');switchTab('dashboard');
+    const c=document.querySelector('#tab-dashboard .day-card');
+    assert(c.classList.contains('lu-enter'),'no lu-enter class');
+    assert(getComputedStyle(c).animationName==='lu-rise','animation '+getComputedStyle(c).animationName);
+  });
+  test('cards float in on month switch',()=>{
+    document.getElementById('monthSel').value='2569-11';switchMonth();
+    assert(document.querySelector('#tab-dashboard .day-card.lu-enter'),'no enter after month switch');
+    assert(document.querySelector('#view-nai .sum-card.lu-enter'),'summary card not animated');
+  });
+  test('no float-in on sync re-render',()=>{
+    __fireRemote(t=>{t.lucky_uefa['2569-12'].days['2'].incomeNai=777;t.lucky_uefa['2569-12'].days['2'].svTs=TS_VALUE+5;});
+    renderAll();
+    assert(!document.querySelector('#tab-dashboard .day-card.lu-enter'),'cards animated on sync');
+  });
 })();
