@@ -228,4 +228,73 @@
     const cols=getComputedStyle(g).gridTemplateColumns.split(' ').length;
     assert(cols===(window.innerWidth<=600?2:4),'cols '+cols);
   });
+  // --- Task 6: day cards ---
+  test('day cards',()=>{
+    assert(document.getElementById('tbody').tagName==='DIV','tbody is '+document.getElementById('tbody').tagName);
+    assert(document.querySelectorAll('.day-card').length===3,'day-card count');
+    assert(!document.querySelector('#tab-dashboard .table-card table'),'table still present');
+    assert(document.getElementById('dr-1').textContent.includes('1 ธ.ค.'),'title: '+document.getElementById('dr-1').textContent.slice(0,40));
+  });
+  test('both persons on card',()=>{
+    assert(document.getElementById('amt-1-expTotal-jen'),'jen amt in nai view');
+    setView('jen');
+    assert(document.getElementById('amt-1-expTotal-nai'),'nai amt in jen view');
+    assert(document.getElementById('amt-1-rem-jen'),'rem badge for jen');
+  });
+  test('selection survives view switch',()=>{
+    document.getElementById('amt-1-expTotal-nai').click();
+    document.getElementById('amt-5-expTotal-jen').click();
+    const t=selTotal();
+    setView('jen');setView('cmp');
+    assert(selTotal()===t,'total changed '+selTotal()+' vs '+t);
+    assert(document.getElementById('amt-1-expTotal-nai').classList.contains('sel'),'nai lost sel');
+    assert(document.getElementById('amt-5-expTotal-jen').classList.contains('sel'),'jen lost sel');
+  });
+  test('selection kept while searching',()=>{
+    document.getElementById('amt-2-expTotal-jen').click();
+    const n=_selAmts.length;
+    document.getElementById('searchInp').value='อาหารแมว';renderTable();
+    assert(_selAmts.length===n,'selection dropped while searching');
+    assert(!document.getElementById('dr-2'),'day 2 should be filtered');
+    document.getElementById('searchInp').value='';renderTable();
+    assert(document.getElementById('amt-2-expTotal-jen').classList.contains('sel'),'sel not restored');
+  });
+  test('one-tap add past day',()=>{
+    document.querySelector('#dr-2 .day-add').click();
+    assert(document.getElementById('itemModal').classList.contains('on'),'modal not open');
+    assert(editItemCtx.dayNum===2,'ctx day '+editItemCtx.dayNum);
+    assert(!document.getElementById('ir-2').classList.contains('open'),'day toggled');
+  });
+  test('detail toolbar',()=>{
+    expandDay(1);
+    const ir=document.getElementById('ir-1');
+    assert(ir.classList.contains('day-detail'),'class');
+    ['openEditIncome(1)','deleteDay(1)','openAddItem(1)','openMultiAdd(1)','openAddPersonalExpense(1)','addScratchTopic(1)'].forEach(s=>assert(ir.querySelector('[onclick*="'+s+'"]'),'missing '+s));
+    assert(document.getElementById('amt-1-1-nai')&&document.getElementById('amt-1-1-jen'),'item amounts');
+  });
+  test('scratch focus survives sync',async()=>{
+    expandDay(1);await sleep(80);
+    const ta=document.querySelector('#scratch-topics-1 .scratch-ta');assert(ta,'no scratch textarea');
+    ta.focus();ta.value+='abc';ta.dispatchEvent(new Event('input',{bubbles:true}));
+    __fireRemote(t=>{t.lucky_uefa['2569-12'].days['2'].incomeNai=999;t.lucky_uefa['2569-12'].days['2'].svTs=TS_VALUE+1;});
+    await sleep(80);
+    assert(document.activeElement===ta,'focus lost');
+    assert(ta.value.endsWith('abc'),'value '+ta.value);
+    ta.blur();
+  });
+  test('no horizontal overflow expanded',async()=>{
+    expandDay(2);expandDay(5);await sleep(60);
+    assert(document.documentElement.scrollWidth<=window.innerWidth+1,'scrollWidth '+document.documentElement.scrollWidth);
+  });
+  test('empty month state',()=>{
+    DB['2569-12'].days={};renderTable();
+    assert(document.querySelector('#tbody .day-empty'),'no empty state');
+  });
+  test('last card clears quick notes',()=>{
+    window.scrollTo(0,document.documentElement.scrollHeight);
+    const cards=document.querySelectorAll('.day-card');const last=cards[cards.length-1].getBoundingClientRect();
+    const fab=document.getElementById('qnFab');fab.style.display='block';
+    const f=fab.getBoundingClientRect();fab.style.display='none';window.scrollTo(0,0);
+    assert(last.bottom<=f.top+1,'last card bottom '+last.bottom+' fab top '+f.top);
+  },{width:375});
 })();

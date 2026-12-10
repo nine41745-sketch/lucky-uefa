@@ -1016,7 +1016,7 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
   .fab-add{display:flex;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));}
   .fab-add:active{transform:translateX(-50%) scale(.96);}
   .tabs{display:none;}
-  #mainApp{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));}
+  #mainApp{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px));}
   #qnFab{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;right:12px;width:46px;height:46px;padding:0!important;font-size:18px;}
   #selBar{bottom:calc(64px + env(safe-area-inset-bottom,0px));}
 }
@@ -1067,6 +1067,62 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
   #tab-dashboard>*{order:3;}
   #tab-dashboard>[id^=view-]{order:1;}
   #tab-dashboard>.dash-charts{order:2;}
+}
+/* DAY CARDS v3 */
+.day-list-card{background:transparent;border:none;box-shadow:none;overflow:visible;}
+.day-list-card .table-top{padding:4px 2px 10px;border:none;}
+.day-list-card .search-wrap{margin-bottom:10px;}
+.day-list{display:flex;flex-direction:column;gap:8px;}
+.day-empty{text-align:center;padding:32px 16px;color:var(--text-3);background:var(--surface);border:1px dashed var(--border);border-radius:var(--r-day);}
+.day-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-day);padding:10px 12px;box-shadow:var(--shadow);cursor:pointer;min-width:0;}
+.day-card:hover{border-color:var(--border-2);}
+.day-card:has(+ .day-detail.open){border-color:var(--accent);border-bottom-left-radius:0;border-bottom-right-radius:0;}
+.dc-top{display:flex;align-items:center;gap:8px;}
+.dc-title{flex:1;min-width:0;font-weight:600;font-size:15px;color:var(--text);}
+.dc-dow{color:var(--text-2);font-weight:500;}
+.dc-rem{font-size:13px;padding:3px 10px;}
+.dc-rem.pos{background:var(--income-soft);color:var(--income);}
+.dc-rem.neg{background:var(--expense-soft);color:var(--expense);}
+.dc-rem.zero{background:var(--surface-2);color:var(--text-3);}
+.dc-rem.sel{background:var(--accent)!important;color:var(--on-accent)!important;}
+.day-add{width:32px;height:32px;flex-shrink:0;border-radius:10px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);font-size:18px;font-weight:600;line-height:1;cursor:pointer;}
+.day-add:hover{border-color:var(--accent);}
+.dc-line{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;padding-left:20px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--text);}
+.dc-cell{white-space:nowrap;}
+.dc-k{color:var(--text-3);font-size:12px;}
+.dc-exp .dc-k,.dc-own .dc-k{margin-right:2px;}
+.day-detail{display:none;background:var(--surface);border:1px solid var(--accent);border-top:none;border-radius:0 0 var(--r-day) var(--r-day);padding:10px 12px 12px;margin-top:-8px;cursor:default;}
+.day-detail.open{display:block;}
+.dd-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.dd-spacer{flex:1;}
+.dd-group{padding-top:10px;}
+.dd-group+.dd-group{margin-top:10px;border-top:1px dashed var(--border);}
+.dd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.dd-tot{font-size:12px;font-weight:500;}
+.dd-add{margin-top:6px;}
+.day-detail .item-row{display:grid;grid-template-columns:minmax(0,1fr) auto 110px 110px 72px;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;}
+.day-detail .item-row:hover{background:var(--surface-2);}
+.day-detail .item-nai,.day-detail .item-jen{width:auto;text-align:right;white-space:nowrap;}
+.day-detail .item-cat{width:auto;}
+.day-detail .item-acts{width:auto;}
+.item-who{font-size:11px;font-weight:600;}
+@media(min-width:901px){
+  .dc-line{flex-wrap:nowrap;gap:0;}
+  .dc-cell{flex:0 0 auto;}
+  .dc-inc,.dc-ded{width:120px;}
+  .dc-exp{width:140px;}
+  .dc-own{width:150px;}
+}
+@media(max-width:600px){
+  .dc-line{padding-left:0;gap:3px 10px;font-size:12.5px;}
+  .day-detail{padding:8px 10px 10px;}
+  .day-detail .item-row{grid-template-columns:1fr auto;grid-template-areas:'name name' 'cat acts' 'nai jen';row-gap:4px;padding:8px 4px;border-bottom:1px solid var(--border);border-radius:0;}
+  .day-detail .item-name{grid-area:name;width:auto;}
+  .day-detail .item-cat{grid-area:cat;}
+  .day-detail .item-acts{grid-area:acts;margin-left:0;justify-self:end;}
+  .day-detail .item-nai{grid-area:nai;text-align:left;}
+  .day-detail .item-jen{grid-area:jen;}
+  .dd-toolbar .btn{min-height:36px;}
 }
 </style>
 </head>
@@ -1283,37 +1339,19 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
         </div>
       </div>
 
-      <!-- SEARCH -->
-      <div class="search-wrap">
-        <input class="search-inp" id="searchInp" placeholder="🔍 ค้นหารายการ..." oninput="renderTable()">
-        <button class="search-clear" onclick="clearSearch()" title="ล้างการค้นหา">✕</button>
-      </div>
-
       <div id="personalMonthSummary" class="personal-summary" aria-live="polite"></div>
 
       <!-- TABLE -->
-      <div class="table-card">
+      <div class="table-card day-list-card">
         <div class="table-top">
-          <div class="table-title">📋 รายการประจำวัน <span id="monthLabel" style="color:var(--text-2);font-size:13px;font-weight:400;margin-left:4px;">สิงหาคม 2569</span></div>
+          <div class="table-title">รายวัน · <span id="monthLabel" class="muted">-</span></div>
           <button class="btn btn-primary btn-sm" onclick="showAddDayModal()">+ เพิ่มวัน</button>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead><tr>
-              <th style="width:36px;"></th>
-              <th>วันที่</th>
-              <th>รายรับ</th>
-              <th style="color:var(--nai);">รายจ่าย นาย</th>
-              <th style="color:var(--jen);">รายจ่าย เจน</th>
-              <th style="color:var(--nai);">นายออกเอง</th>
-              <th style="color:var(--jen);">เจนออกเอง</th>
-              <th>โดนบิด</th>
-              <th id="rem-col-header">คงเหลือ นาย</th>
-              <th style="width:110px;">จัดการ</th>
-            </tr></thead>
-            <tbody id="tbody"><tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-3);">ยังไม่มีรายการ</td></tr></tbody>
-          </table>
+        <div class="search-wrap">
+          <input class="search-inp" id="searchInp" placeholder="🔍 ค้นหารายการ..." oninput="renderTable()">
+          <button class="search-clear" onclick="clearSearch()" title="ล้างการค้นหา">✕</button>
         </div>
+        <div id="tbody" class="day-list"><div class="day-empty">ยังไม่มีรายการ</div></div>
       </div>
       <div class="dash-charts" id="charts-nai">
         <div class="charts-row">
@@ -2126,7 +2164,6 @@ function setView(v){
     document.getElementById('view-'+x).style.display=x===v?'block':'none';
     const c=document.getElementById('charts-'+x);if(c)c.style.display=x===v?'block':'none';
   });
-  document.getElementById('rem-col-header').textContent=v==='jen'?'คงเหลือ เจน':v==='cmp'?'คงเหลือ':'คงเหลือ นาย';
   renderCards();renderCharts();renderTable();
 }
 
@@ -2304,7 +2341,7 @@ function _renderTableRows(){
   const sorted=Object.keys(days).map(Number).sort((a,b)=>a-b);
   const tbody=document.getElementById('tbody');tbody.innerHTML='';
   const q=(document.getElementById('searchInp')?.value||'').toLowerCase().trim();
-  if(!sorted.length){tbody.innerHTML=`<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-3);">ยังไม่มีรายการ</td></tr>`;return;}
+  if(!sorted.length){tbody.innerHTML=`<div class="day-empty">ยังไม่มีรายการ</div>`;return;}
   let found=0;
   sorted.forEach(d=>{
     const day=days[d];
@@ -2324,7 +2361,7 @@ function _renderTableRows(){
       tbody.appendChild(buildItemsRow(d,day));
     }
   });
-  if(q&&found===0)tbody.innerHTML=`<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-3);">🔍 ไม่พบรายการ "${escapeHtml(q)}"</td></tr>`;
+  if(q&&found===0)tbody.innerHTML=`<div class="day-empty">🔍 ไม่พบรายการ "${escapeHtml(q)}"</div>`;
 }
 
 // ── v2.7.6: isolated personal expenses (never part of day.items) ──
@@ -2453,6 +2490,13 @@ async function deletePersonalExpense(dayNum,id){
   await _commitPersonalExpense({month:curMonth,dayNum},{type:'delete',id,original});
 }
 
+const TH_DAY_SHORT=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+const TH_MON_ABBR=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+// v3: ยอดเงินที่กดเลือกได้ — id/onclick ต้องตรงรูปแบบเดิมทุกตัวอักษร (_syncSelWithDom parse ด้วย regex)
+function _amtSpan(d,key,person,val,title){
+  return '<span class="amt-btn '+person+'-amt" id="amt-'+d+'-'+key+'-'+person+'" onclick="toggleSelAmt(event,\''+key+'\',\''+person+'\','+val+','+d+')" title="'+title+'">'+fmt(val)+'</span>';
+}
+const _dash='<span class="faint">-</span>';
 function buildDayRow(d,day){
   const expN=(day.items||[]).reduce((s,i)=>s+(i.nai||0),0);
   const expJ=(day.items||[]).reduce((s,i)=>s+(i.jen||0),0);
@@ -2462,23 +2506,26 @@ function buildDayRow(d,day){
   const remN=incNai-expN-ded,remJ=incJen-expJ-ded;
   const rem=viewPerson==='jen'?remJ:remN;
   const [yr,mn]=curMonth.split('-');
-  const tr=document.createElement('tr');tr.className='day-row';tr.id=`dr-${d}`;tr.onclick=()=>toggleDay(d);
-  tr.innerHTML=`
-    <td><span class="arrow" id="ar-${d}">▶</span></td>
-    <td><strong><span style="color:var(--nai);font-size:12px;margin-right:4px;">${(()=>{const ce=parseInt(yr)-543;const dn=new Date(ce,parseInt(mn)-1,d).getDay();return THAI_DAYS[dn];})()} </span>${d}/${mn}/${yr}</strong></td>
-    <td style="color:var(--income);font-weight:600">${inc>0?fmt(inc):'<span style="color:var(--text-3)">-</span>'}</td>
-    <td>${expN>0?('<span class="amt-btn nai-amt" id="amt-'+d+'-expTotal-nai" onclick="toggleSelAmt(event,\'expTotal\',\'nai\','+expN+','+d+')" title="คลิกเพื่อรวมยอดรายจ่ายนายหลายวัน">'+fmt(expN)+'</span>'):'<span style="color:var(--text-3)">฿0</span>'}</td>
-    <td>${expJ>0?('<span class="amt-btn jen-amt" id="amt-'+d+'-expTotal-jen" onclick="toggleSelAmt(event,\'expTotal\',\'jen\','+expJ+','+d+')" title="คลิกเพื่อรวมยอดรายจ่ายเจนหลายวัน">'+fmt(expJ)+'</span>'):'<span style="color:var(--text-3)">฿0</span>'}</td>
-    <td>${personal.nai>0?('<span class="amt-btn nai-amt" id="amt-'+d+'-personalTotal-nai" onclick="toggleSelAmt(event,\'personalTotal\',\'nai\','+personal.nai+','+d+')" title="คลิกเพื่อเลือกรวมยอดออกเองหลายวัน">'+fmt(personal.nai)+'</span>'):'<span style="color:var(--text-3)">-</span>'}</td>
-    <td>${personal.jen>0?('<span class="amt-btn jen-amt" id="amt-'+d+'-personalTotal-jen" onclick="toggleSelAmt(event,\'personalTotal\',\'jen\','+personal.jen+','+d+')" title="คลิกเพื่อเลือกรวมยอดออกเองหลายวัน">'+fmt(personal.jen)+'</span>'):'<span style="color:var(--text-3)">-</span>'}</td>
-    <td style="color:var(--ded)">${ded>0?fmt(ded):'<span style="color:var(--text-3)">-</span>'}</td>
-    <td><span class="badge amt-btn ${rem>0?'badge-green':rem<0?'badge-red':'badge-zero'}" id="amt-${d}-rem-${viewPerson}" onclick="toggleSelAmt(event,'rem','${viewPerson}',${rem},${d})" title="คลิกเพื่อรวมยอดคงเหลือหลายวัน">${fmt(rem)}</span></td>
-    <td onclick="event.stopPropagation()">
-      <button class="btn btn-warning btn-sm" onclick="openEditIncome(${d})">✏️</button>
-      <button class="btn btn-primary btn-sm" onclick="openAddItem(${d});event.stopPropagation()">+</button>
-      <button class="btn btn-danger btn-sm" onclick="deleteDay(${d});event.stopPropagation()">🗑</button>
-    </td>`;
-  return tr;
+  const dn=new Date(parseInt(yr)-543,parseInt(mn)-1,d).getDay();
+  const remCls=rem>0?'pos':rem<0?'neg':'zero';
+  const remTxt=(rem>0?'+':rem<0?'−':'')+fmt(Math.abs(rem));
+  const card=document.createElement('div');card.className='day-card';card.id=`dr-${d}`;card.onclick=()=>toggleDay(d);
+  card.innerHTML=`
+    <div class="dc-top">
+      <span class="arrow" id="ar-${d}">▶</span>
+      <div class="dc-title"><span class="dc-dow">${TH_DAY_SHORT[dn]}</span> ${d} ${TH_MON_ABBR[parseInt(mn)-1]||''}</div>
+      <span class="dc-rem badge amt-btn ${remCls}" id="amt-${d}-rem-${viewPerson}" onclick="toggleSelAmt(event,'rem','${viewPerson}',${rem},${d})" title="คลิกเพื่อรวมยอดคงเหลือหลายวัน">${remTxt}</span>
+      <button class="day-add" onclick="event.stopPropagation();openAddItem(${d})" title="เพิ่มรายการวันที่ ${d}" aria-label="เพิ่มรายการวันที่ ${d}">＋</button>
+    </div>
+    <div class="dc-line">
+      <span class="dc-cell dc-inc"><span class="dc-k">รับ</span> <span class="c-income">${inc>0?fmt(inc):'-'}</span></span>
+      <span class="dc-cell dc-ded"><span class="dc-k">บิด</span> <span class="c-ded">${ded>0?fmt(ded):'-'}</span></span>
+      <span class="dc-cell dc-exp"><span class="dc-k">จ่าย นาย</span> ${expN>0?_amtSpan(d,'expTotal','nai',expN,'คลิกเพื่อรวมยอดรายจ่ายนายหลายวัน'):_dash}</span>
+      <span class="dc-cell dc-exp"><span class="dc-k">เจน</span> ${expJ>0?_amtSpan(d,'expTotal','jen',expJ,'คลิกเพื่อรวมยอดรายจ่ายเจนหลายวัน'):_dash}</span>
+      <span class="dc-cell dc-own"><span class="dc-k">ออกเอง นาย</span> ${personal.nai>0?_amtSpan(d,'personalTotal','nai',personal.nai,'คลิกเพื่อเลือกรวมยอดออกเองหลายวัน'):_dash}</span>
+      <span class="dc-cell dc-own"><span class="dc-k">เจน</span> ${personal.jen>0?_amtSpan(d,'personalTotal','jen',personal.jen,'คลิกเพื่อเลือกรวมยอดออกเองหลายวัน'):_dash}</span>
+    </div>`;
+  return card;
 }
 
 function buildItemsRow(d,day){
@@ -2495,40 +2542,42 @@ function buildItemsRow(d,day){
     '<button class="btn btn-danger btn-sm" onclick="deletePersonalExpense('+d+','+i.id+')">🗑</button>'+
     '</div></div>'
   ).join('');
-  const tr=document.createElement('tr');tr.className='items-row';tr.id=`ir-${d}`;
+  const box=document.createElement('div');box.className='day-detail';box.id=`ir-${d}`;
+  box.onclick=e=>e.stopPropagation();
   const items=(day.items||[]).map(item=>`
     <div class="item-row">
       <div class="item-name">${escapeHtml(item.name)}</div>
-      <div class="item-nai">${item.nai>0?('<span class="amt-btn nai-amt" onclick="toggleSelAmt(event,'+item.id+',\'nai\','+item.nai+','+d+')" id="amt-'+d+'-'+item.id+'-nai">'+fmt(item.nai)+'</span>'):'<span style="color:var(--text-3)">-</span>'} <span style="font-size:10px;color:var(--nai);font-weight:700;">นาย</span></div>
-      <div class="item-jen">${item.jen>0?('<span class="amt-btn jen-amt" onclick="toggleSelAmt(event,'+item.id+',\'jen\','+item.jen+','+d+')" id="amt-'+d+'-'+item.id+'-jen">'+fmt(item.jen)+'</span>'):'<span style="color:var(--text-3)">-</span>'} <span style="font-size:10px;color:var(--jen);font-weight:700;">เจน</span></div>
       <div class="item-cat"><span class="cat ${CAT_CLS[item.cat]||'c5'}">${escapeHtml(CAT_EMOJI[item.cat]||'')} ${escapeHtml(item.cat)}</span></div>
+      <div class="item-nai"><span class="item-who c-nai">นาย</span> ${item.nai>0?('<span class="amt-btn nai-amt" onclick="toggleSelAmt(event,'+item.id+',\'nai\','+item.nai+','+d+')" id="amt-'+d+'-'+item.id+'-nai">'+fmt(item.nai)+'</span>'):_dash}</div>
+      <div class="item-jen"><span class="item-who c-jen">เจน</span> ${item.jen>0?('<span class="amt-btn jen-amt" onclick="toggleSelAmt(event,'+item.id+',\'jen\','+item.jen+','+d+')" id="amt-'+d+'-'+item.id+'-jen">'+fmt(item.jen)+'</span>'):_dash}</div>
       <div class="item-acts">
-        <button class="btn btn-secondary btn-sm" onclick="openEditItem(${d},${item.id})">✏️</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteItem(${d},${item.id})">🗑</button>
+        <button class="btn btn-secondary btn-sm" onclick="openEditItem(${d},${item.id})" title="แก้ไข">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteItem(${d},${item.id})" title="ลบ">🗑</button>
       </div>
     </div>`).join('');
-  tr.innerHTML=`<td colspan="10"><div class="items-wrap">
-    <div class="items-top">
-      <div class="items-meta">${(day.items||[]).length} รายการ &nbsp;|&nbsp; <span style="color:var(--nai)">นาย ${fmt(expN)}</span> &nbsp;·&nbsp; <span style="color:var(--jen)">เจน ${fmt(expJ)}</span></div>
-      <button class="btn btn-secondary btn-sm" onclick="openMultiAdd(${d});event.stopPropagation()" style="font-size:11px;">+++ หลายรายการ</button>
-      <button class="btn btn-primary btn-sm" onclick="openAddItem(${d});event.stopPropagation()">+ เพิ่ม</button>
+  box.innerHTML=`
+    <div class="dd-toolbar">
+      <button class="btn btn-primary btn-sm" onclick="openAddItem(${d})">+ เพิ่ม</button>
+      <button class="btn btn-secondary btn-sm" onclick="openMultiAdd(${d})">+++ หลายรายการ</button>
+      <span class="dd-spacer"></span>
+      <button class="btn btn-secondary btn-sm" onclick="openEditIncome(${d})" title="แก้รายรับ/โดนบิด">✏️ รายรับ</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteDay(${d})" title="ลบวันนี้">🗑</button>
     </div>
-    ${items||'<div class="empty-items">📭 ยังไม่มีรายการ</div>'}
-  <div style="border-top:1px dashed var(--border);margin:12px 0;"></div>
-  <div class="personal-row-head">
-    <div style="font-size:12px;color:var(--nai);font-weight:700;">💳 ออกเอง · นาย ${fmt(personalTotals.nai)} / เจน ${fmt(personalTotals.jen)}</div>
-    <button class="btn btn-primary btn-sm" onclick="openAddPersonalExpense(${d});event.stopPropagation()">+ รายการออกเอง</button>
-  </div>
-  ${personalHtml||'<div class="empty-items">ยังไม่มีรายการออกเอง</div>'}
-  <div style="border-top:1px dashed var(--border);margin:10px 0;"></div>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-    <div style="font-size:11px;color:var(--text-3);font-weight:600;letter-spacing:.04em;">📝 จดคร่าวๆ</div>
-    <button class="btn btn-secondary btn-sm scratch-add-btn" onclick="addScratchTopic(${d});event.stopPropagation();">+ เพิ่มหัวข้อ</button>
-  </div>
-  <div id="scratch-topics-${d}" onclick="event.stopPropagation()"></div>
-  <div id="scratch-day-total-${d}" class="scratch-day-total" style="display:none;" onclick="event.stopPropagation()"></div>
-  </div></td>`;
-  return tr;
+    <div class="dd-group">
+      <div class="dd-head"><span>🧾 รายการ · ${(day.items||[]).length}</span><span class="dd-tot"><span class="c-nai">นาย ${fmt(expN)}</span> · <span class="c-jen">เจน ${fmt(expJ)}</span></span></div>
+      ${items||'<div class="empty-items">📭 ยังไม่มีรายการ</div>'}
+    </div>
+    <div class="dd-group">
+      <div class="dd-head"><span>💳 ออกเอง</span><span class="dd-tot"><span class="c-nai">นาย ${fmt(personalTotals.nai)}</span> · <span class="c-jen">เจน ${fmt(personalTotals.jen)}</span></span></div>
+      ${personalHtml||'<div class="empty-items">ยังไม่มีรายการออกเอง</div>'}
+      <button class="btn btn-secondary btn-sm dd-add" onclick="openAddPersonalExpense(${d})">+ รายการออกเอง</button>
+    </div>
+    <div class="dd-group">
+      <div class="dd-head"><span>📝 จดคร่าวๆ</span><button class="btn btn-secondary btn-sm scratch-add-btn" onclick="addScratchTopic(${d});event.stopPropagation();">+ เพิ่มหัวข้อ</button></div>
+      <div id="scratch-topics-${d}" onclick="event.stopPropagation()"></div>
+      <div id="scratch-day-total-${d}" class="scratch-day-total" style="display:none;" onclick="event.stopPropagation()"></div>
+    </div>`;
+  return box;
 }
 
 function toggleDay(d){
