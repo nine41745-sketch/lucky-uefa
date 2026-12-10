@@ -297,4 +297,34 @@
     const f=fab.getBoundingClientRect();fab.style.display='none';window.scrollTo(0,0);
     assert(last.bottom<=f.top+1,'last card bottom '+last.bottom+' fab top '+f.top);
   },{width:375});
+  // --- Task 7: other tabs, modals ---
+  test('summary no hex',()=>{
+    switchTab('summary');
+    const bad=[...document.querySelectorAll('#tab-summary [style]')].filter(e=>!e.closest('.cat-bar-row')&&e.getAttribute('style').includes('#'));
+    switchTab('dashboard');
+    assert(!bad.length,bad.length+' inline hex, e.g. '+(bad[0]&&bad[0].getAttribute('style')));
+  });
+  test('diff hidden on phone',()=>{
+    switchTab('summary');const c=document.querySelector('#tab-summary .col-diff');
+    const d=c&&getComputedStyle(c).display;switchTab('dashboard');
+    assert(c,'no .col-diff');assert(d==='none','display '+d);
+  },{width:375});
+  test('diff shown on desktop',()=>{
+    switchTab('summary');const c=document.querySelector('#tab-summary .col-diff');
+    const d=c&&getComputedStyle(c).display;switchTab('dashboard');
+    assert(c&&d!=='none','display '+d);
+  },{width:1280});
+  test('modal sheet on phone',()=>{
+    openAddItem(1);const w=document.querySelector('#itemModal .modal').getBoundingClientRect().width;
+    assert(w>=370,'width '+w);
+  },{width:375});
+  test('other tabs render',()=>{
+    ['budget','trends','summary'].forEach(t=>{switchTab(t);assert(document.getElementById('tab-'+t).classList.contains('active'),t);});
+    switchTab('dashboard');
+  });
+  test('modal above nav',()=>{
+    openAddItem(1);
+    const el=document.elementFromPoint(window.innerWidth/2,window.innerHeight-20);
+    assert(el&&el.closest('#itemModal'),'covered by '+(el&&(el.id||el.className)));
+  },{width:375});
 })();

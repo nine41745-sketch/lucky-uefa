@@ -822,7 +822,7 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
 .diff-pos{color:var(--income);}.diff-neg{color:var(--expense);}
 
 /* MODALS */
-.overlay{display:none;position:fixed;inset:0;background:var(--overlay);z-index:200;align-items:center;justify-content:center;}
+.overlay{display:none;position:fixed;inset:0;background:var(--overlay);z-index:350;align-items:center;justify-content:center;}
 .overlay.on{display:flex;}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;width:480px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);color:var(--text);}
 .modal-sm{width:360px;}
@@ -1124,6 +1124,11 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
   .day-detail .item-jen{grid-area:jen;}
   .dd-toolbar .btn{min-height:36px;}
 }
+/* OTHER TABS v3 */
+.card-value.c-jen{color:var(--jen);}
+.cmp-table td,.cmp-table th{white-space:nowrap;}
+#tab-summary .table-card{overflow-x:auto;}
+@media(max-width:600px){.col-diff{display:none;}.cmp-table td,.cmp-table th{padding:8px 6px;font-size:12px;}}
 </style>
 </head>
 <body>
@@ -1402,7 +1407,7 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
               <th>รายรับ (ร่วม)</th>
               <th style="color:var(--nai);">รายจ่าย นาย</th>
               <th style="color:var(--jen);">รายจ่าย เจน</th>
-              <th>ผลต่าง</th>
+              <th class="col-diff">ผลต่าง</th>
               <th style="color:var(--nai);">คงเหลือ นาย</th>
               <th style="color:var(--jen);">คงเหลือ เจน</th>
             </tr></thead>
@@ -1434,63 +1439,63 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
           <th style="padding:10px 12px;text-align:center;font-size:11px;color:var(--nai);text-transform:uppercase;background:var(--surface-2);border-bottom:1px solid var(--border);">งบ นาย (฿)</th>
           <th style="padding:10px 12px;text-align:center;font-size:11px;color:var(--jen);text-transform:uppercase;background:var(--surface-2);border-bottom:1px solid var(--border);">งบ เจน (฿)</th>
         </tr></thead>
-        <tbody><tr style="border-bottom:1px solid #1a2540;">
+        <tbody><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🍜 อาหาร/เครื่องดื่ม</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;อาหาร/เครื่องดื่ม&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;อาหาร/เครื่องดื่ม&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🛒 ช้อปปิ้ง/ออนไลน์</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ช้อปปิ้ง/ออนไลน์&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ช้อปปิ้ง/ออนไลน์&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🐾 ของใช้สัตว์เลี้ยง</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ของใช้สัตว์เลี้ยง&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ของใช้สัตว์เลี้ยง&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🚗 เดินทาง/รถยนต์</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;เดินทาง/รถยนต์&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;เดินทาง/รถยนต์&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">💡 ค่าใช้จ่ายจำเป็น</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าใช้จ่ายจำเป็น&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าใช้จ่ายจำเป็น&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🎮 อื่น ๆ/ฟุ่มเฟือย</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;อื่น ๆ/ฟุ่มเฟือย&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;อื่น ๆ/ฟุ่มเฟือย&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🛵 ค่าน้ำมันรถมอเตอร์ไซด์</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าน้ำมันรถมอเตอร์ไซด์&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าน้ำมันรถมอเตอร์ไซด์&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">⛽ ค่าน้ำมันรถยนต์</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าน้ำมันรถยนต์&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าน้ำมันรถยนต์&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🔧 ค่าอะไหล่แต่งรถยนต์</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าอะไหล่แต่งรถยนต์&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าอะไหล่แต่งรถยนต์&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🔩 ค่าบำรุงรักษารถมอเตอร์ไซด์</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าบำรุงรักษารถมอเตอร์ไซด์&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าบำรุงรักษารถมอเตอร์ไซด์&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🛠️ ค่าบำรุงรักษารถยนต์</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าบำรุงรักษารถยนต์&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ค่าบำรุงรักษารถยนต์&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">💄 เครื่องสำอาง/อาหารเสริม</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;เครื่องสำอาง/อาหารเสริม&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;เครื่องสำอาง/อาหารเสริม&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">👕 เสื้อผ้า/กางเกง</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;เสื้อผ้า/กางเกง&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;เสื้อผ้า/กางเกง&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🧴 ของใช้</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ของใช้&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;ของใช้&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
-    </tr><tr style="border-bottom:1px solid #1a2540;">
+    </tr><tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">🏥 สุขภาพ</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;สุขภาพ&#39;,&#39;nai&#39;,this.value);renderBudget()"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="" placeholder="ไม่จำกัด" onchange="updateBudget(&#39;สุขภาพ&#39;,&#39;jen&#39;,this.value);renderBudget()"></td>
@@ -2608,7 +2613,7 @@ function renderSummary(){
     <div class="card"><div class="card-label" style="color:var(--nai);">💸 รายจ่ายรวม นาย</div><div class="card-value expense">${fmt(totalN)}</div></div>
     <div class="card"><div class="card-label" style="color:var(--jen);">💸 รายจ่ายรวม เจน</div><div class="card-value" style="color:var(--jen);">${fmt(totalJ)}</div></div>
     <div class="card"><div class="card-label" style="color:var(--nai);">⚖️ คงเหลือ นาย</div><div class="card-value ${remN>=0?'pos':'neg'}">${fmt(remN)}</div></div>
-    <div class="card"><div class="card-label" style="color:var(--jen);">⚖️ คงเหลือ เจน</div><div class="card-value" style="color:${remJ>=0?'#c084fc':'#f87171'}">${fmt(remJ)}</div></div>
+    <div class="card"><div class="card-label" style="color:var(--jen);">⚖️ คงเหลือ เจน</div><div class="card-value ${remJ>=0?'c-jen':'neg'}">${fmt(remJ)}</div></div>
   `;}
   function buildBars(elId,catTot,total,colors){
     const el=document.getElementById(elId);el.innerHTML='';
@@ -2649,7 +2654,7 @@ function renderSummary(){
       <td><strong>${d}/${mn}/${yr}</strong></td>
       <td style="color:var(--income)">${incN>0?fmt(incN):'-'}</td>
       <td class="nai-val">${fmt(expN)}</td><td class="jen-val">${fmt(expJ)}</td>
-      <td class="${diff>0?'diff-pos':'diff-neg'}">${diff>0?'🟢 เจนประหยัดกว่า '+fmt(diff):diff<0?'🔵 นายประหยัดกว่า '+fmt(-diff):'เท่ากัน'}</td>
+      <td class="col-diff ${diff>0?'diff-pos':'diff-neg'}">${diff>0?'🟢 เจนประหยัดกว่า '+fmt(diff):diff<0?'🔵 นายประหยัดกว่า '+fmt(-diff):'เท่ากัน'}</td>
       <td><span class="badge ${(incN-expN-ded)>=0?'badge-green':'badge-red'}">${fmt(incN-expN-ded)}</span></td>
       <td><span class="badge ${(incJ-expJ-ded)>=0?'badge-pink':'badge-red'}">${fmt(incJ-expJ-ded)}</span></td>`;
     tbody.appendChild(tr);
@@ -2660,7 +2665,7 @@ function renderSummary(){
     <td>📊 รวมทั้งเดือน</td>
     <td style="color:var(--income)">${fmt(sI)}</td>
     <td class="nai-val">${fmt(sN)}</td><td class="jen-val">${fmt(sJ)}</td>
-    <td class="${diff>0?'diff-pos':'diff-neg'}">${diff>0?'🟢 เจนประหยัดกว่า '+fmt(diff):diff<0?'🔵 นายประหยัดกว่า '+fmt(-diff):'เท่ากัน'}</td>
+    <td class="col-diff ${diff>0?'diff-pos':'diff-neg'}">${diff>0?'🟢 เจนประหยัดกว่า '+fmt(diff):diff<0?'🔵 นายประหยัดกว่า '+fmt(-diff):'เท่ากัน'}</td>
     <td><span class="badge ${(sI-sN-sD)>=0?'badge-green':'badge-red'}">${fmt(sI-sN-sD)}</span></td>
     <td><span class="badge ${(sIJ-sJ-sD)>=0?'badge-pink':'badge-red'}">${fmt(sIJ-sJ-sD)}</span></td>`;
   tbody.appendChild(tot);
@@ -3968,7 +3973,7 @@ function buildBudgetBars(elId,catTot,person){
         <div class="cat-bar-name">${escapeHtml(CAT_EMOJI[c]||'')} ${escapeHtml(c)}${over?' <span style="color:var(--expense);font-size:10px;">⚠️ เกินงบ</span>':''}</div>
         <div class="cat-bar-val ${over?'budget-over':''}" style="color:${col}">${lim?'<span style="color:var(--text-2);font-size:10px;">งบ</span> '+fmt(lim)+' <span style="color:var(--text-2);font-size:10px;">/ จริง</span> '+fmt(used)+(over?'':' <span style="color:var(--income);font-size:10px;">('+pct+'%)</span>'):fmt(used)}</div>
       </div>
-      <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${lim?pct:100}%;background:${lim?col:'#1e3a5f'}"></div></div>
+      <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${lim?pct:100}%;background:${lim?col:'var(--surface-2)'}"></div></div>
     </div>`;
   });
   if(!el2.innerHTML)el2.innerHTML='<div style="color:var(--text-3);font-size:13px;padding:8px 0;">ยังไม่มีการใช้จ่ายเดือนนี้</div>';
@@ -4004,7 +4009,7 @@ function renderBudget(){
   let rows=CATS.map((c,ci)=>{
     const b=budget[c]||{};
     // Fix 6: เอา renderBudget() ออกจาก onchange → ใช้ updateBudget() อย่างเดียว (bars update แยก)
-    return `<tr style="border-bottom:1px solid #1a2540;">
+    return `<tr>
       <td style="padding:8px 12px;font-size:13px;color:var(--text);">${escapeHtml(CAT_EMOJI[c]||'')} ${escapeHtml(c)}</td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="${b.nai||''}" placeholder="ไม่จำกัด" onchange="updateBudgetByIndex(${ci},'nai',this.value)"></td>
       <td style="padding:8px 6px;text-align:center;"><input class="inp" type="number" min="0" style="width:110px;text-align:center;padding:6px 8px;" value="${b.jen||''}" placeholder="ไม่จำกัด" onchange="updateBudgetByIndex(${ci},'jen',this.value)"></td>
@@ -4114,7 +4119,7 @@ function _bkSetStatus(kind,msg){
   const txt={ok:'💾 สำรองวันนี้แล้ว',pending:'💾 กำลังสำรอง...',skip:'💾 สำรองวันนี้แล้ว (มีสำเนาอยู่)',empty:'💾 ข้ามการสำรอง (ยังไม่มีข้อมูล)',err:'⚠️ สำรองไม่สำเร็จ'+(msg?' ('+msg+')':'')}[kind]||'💾 สำรอง: -';
   window._bkStatusText=txt;
   const el=document.getElementById('bkStatus');
-  if(el){el.textContent=txt;el.style.color=kind==='err'?'#f87171':'';}
+  if(el){el.textContent=txt;el.style.color=kind==='err'?'var(--expense)':'';}
   const el2=document.getElementById('snapStatus');
   if(el2){el2.textContent=txt;}
 }
