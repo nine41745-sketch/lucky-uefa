@@ -136,4 +136,26 @@
     applyTheme('light');
     assert(a!==b,'tick colour identical in both themes');
   });
+  // --- Task 3: header + more menu ---
+  test('header compact',()=>{
+    const btns=[...document.querySelectorAll('#mainApp .header button')].filter(b=>!b.closest('#moreMenu')&&visible(b));
+    assert(btns.length<=6,'visible header buttons '+btns.length+': '+btns.map(b=>b.textContent.trim()).join('|'));
+  });
+  test('more menu actions',()=>{
+    toggleMoreMenu();
+    const m=document.getElementById('moreMenu');
+    assert(visible(m),'menu not visible');
+    ['openAddMonthModal','deleteCurrentMonth','openCatsModal','openCsvModal','exportData','openFbModal','openSnapshots','toggleTheme','openChangelog','logout'].forEach(fn=>{
+      assert(m.querySelector('button[onclick*="'+fn+'"]'),'missing '+fn);
+    });
+    assert(m.querySelector('input[type=file][onchange*=importData]'),'missing import');
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    assert(!visible(m),'Escape did not close');
+  });
+  test('more menu click-away',()=>{
+    openMoreMenu();
+    document.querySelector('.content').click();
+    assert(!visible(document.getElementById('moreMenu')),'click-away did not close');
+  });
+  test('view toggle still works',()=>{document.getElementById('vt-jen').click();assert(viewPerson==='jen','viewPerson '+viewPerson);});
 })();
