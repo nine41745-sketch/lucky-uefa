@@ -327,4 +327,26 @@
     const el=document.elementFromPoint(window.innerWidth/2,window.innerHeight-20);
     assert(el&&el.closest('#itemModal'),'covered by '+(el&&(el.id||el.className)));
   },{width:375});
+  // --- Final review fixes ---
+  test('menu closes on click inside day detail',()=>{
+    expandDay(1);openMoreMenu();
+    document.querySelector('#ir-1 .dd-toolbar').click();
+    assert(!document.getElementById('moreMenu').classList.contains('on'),'menu still open');
+  });
+  test('menu dimmed area is a backdrop',()=>{
+    document.getElementById('amt-5-expTotal-jen').scrollIntoView({block:'center'});
+    expandDay(5);openMoreMenu();
+    const n=_selAmts.length;
+    const el=document.elementFromPoint(window.innerWidth/2,30);
+    assert(el&&el.id==='moreBackdrop','dimmed area hits '+(el&&(el.id||el.className)));
+    el.click();
+    assert(!document.getElementById('moreMenu').classList.contains('on'),'menu still open');
+    assert(_selAmts.length===n,'selection changed');
+  },{width:375});
+  test('backup error visible on phone',()=>{
+    _bkSetStatus('err','x');
+    const ok=visible(document.getElementById('bkStatus'));
+    _bkSetStatus('ok');
+    assert(ok,'error hidden');
+  });
 })();

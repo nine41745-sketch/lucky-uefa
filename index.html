@@ -691,6 +691,8 @@ button,input,select,textarea{font-family:inherit;}
 .more-wrap{position:relative;}
 .more-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:150;width:260px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:var(--shadow-lg);max-height:calc(100vh - 80px);overflow-y:auto;}
 .more-menu.on{display:block;}
+.more-backdrop{display:none;position:fixed;inset:0;z-index:149;background:transparent;}
+.more-backdrop.on{display:block;}
 .header:has(.more-menu.on){z-index:320;}
 .mm-group{padding:4px 0;}.mm-group+.mm-group{border-top:1px solid var(--border);}
 .mm-lbl{font-size:11px;font-weight:600;color:var(--text-3);padding:6px 10px 2px;}
@@ -704,7 +706,9 @@ button,input,select,textarea{font-family:inherit;}
   .hdr-row2{gap:8px;margin-top:8px;}
   .hdr-row2 .view-toggle{flex:1;}
   .month-select{max-width:none;}
-  .more-menu{position:fixed;top:auto;left:0;right:0;bottom:0;width:100%;border-radius:20px 20px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom,0px));max-height:80vh;box-shadow:0 0 0 100vmax var(--overlay);}
+  .more-menu{position:fixed;top:auto;left:0;right:0;bottom:0;width:100%;border-radius:20px 20px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom,0px));max-height:80vh;}
+  .more-backdrop{background:var(--overlay);}
+  .hide-phone.bk-err{display:inline;}
   .mm-item{padding:12px;font-size:15px;}
 }
 
@@ -1106,7 +1110,7 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
 .day-detail .item-cat{width:auto;}
 .day-detail .item-acts{width:auto;}
 .item-who{font-size:11px;font-weight:600;}
-@media(min-width:901px){
+@media(min-width:1200px){
   .dc-line{flex-wrap:nowrap;gap:0;}
   .dc-cell{flex:0 0 auto;}
   .dc-inc,.dc-ded{width:120px;}
@@ -1250,6 +1254,7 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
         <button class="sync-btn fb-on" id="fbBtn" onclick="openFbModal()" title="สถานะซิงค์ (กดเพื่อตั้งค่า)"><span id="fbStatus" title="ซิงค์แล้ว ✓">🟢</span></button>
         <div class="more-wrap">
           <button class="icon-btn" id="moreBtn" onclick="toggleMoreMenu()" aria-haspopup="menu" aria-expanded="false" title="เมนู">⋯</button>
+          <div id="moreBackdrop" class="more-backdrop" onclick="closeMoreMenu()"></div>
           <div id="moreMenu" class="more-menu" role="menu">
             <div class="mm-group">
               <div class="mm-lbl">เดือน</div>
@@ -2176,10 +2181,12 @@ function setView(v){
 function openMoreMenu(){
   const m=document.getElementById('moreMenu'),b=document.getElementById('moreBtn');
   if(!m)return;m.classList.add('on');if(b)b.setAttribute('aria-expanded','true');
+  document.getElementById('moreBackdrop')?.classList.add('on');
 }
 function closeMoreMenu(){
   const m=document.getElementById('moreMenu'),b=document.getElementById('moreBtn');
   if(!m)return;m.classList.remove('on');if(b)b.setAttribute('aria-expanded','false');
+  document.getElementById('moreBackdrop')?.classList.remove('on');
 }
 function toggleMoreMenu(){
   const m=document.getElementById('moreMenu');
@@ -2187,10 +2194,11 @@ function toggleMoreMenu(){
 }
 // v3: เมนูแสดงทุกขนาดจอแล้ว — คงฟังก์ชันไว้ (ถูกเรียกจาก listener เดิม) แต่ไม่ต้องทำอะไร
 function checkMobile(){}
-window.addEventListener('click',function(e){
+// capture phase: ปุ่ม/ยอดเงินที่ stopPropagation จะไม่บล็อกการปิดเมนู
+document.addEventListener('click',function(e){
   const m=document.getElementById('moreMenu'),b=document.getElementById('moreBtn');
   if(m&&m.classList.contains('on')&&!m.contains(e.target)&&!(b&&b.contains(e.target)))closeMoreMenu();
-});
+},true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMoreMenu();});
 
 // ── QUICK ADD (＋) ─────────────────────────────────────
@@ -2548,7 +2556,6 @@ function buildItemsRow(d,day){
     '</div></div>'
   ).join('');
   const box=document.createElement('div');box.className='day-detail';box.id=`ir-${d}`;
-  box.onclick=e=>e.stopPropagation();
   const items=(day.items||[]).map(item=>`
     <div class="item-row">
       <div class="item-name">${escapeHtml(item.name)}</div>
@@ -4119,7 +4126,7 @@ function _bkSetStatus(kind,msg){
   const txt={ok:'💾 สำรองวันนี้แล้ว',pending:'💾 กำลังสำรอง...',skip:'💾 สำรองวันนี้แล้ว (มีสำเนาอยู่)',empty:'💾 ข้ามการสำรอง (ยังไม่มีข้อมูล)',err:'⚠️ สำรองไม่สำเร็จ'+(msg?' ('+msg+')':'')}[kind]||'💾 สำรอง: -';
   window._bkStatusText=txt;
   const el=document.getElementById('bkStatus');
-  if(el){el.textContent=txt;el.style.color=kind==='err'?'var(--expense)':'';}
+  if(el){el.textContent=txt;el.style.color=kind==='err'?'var(--expense)':'';el.classList.toggle('bk-err',kind==='err');}
   const el2=document.getElementById('snapStatus');
   if(el2){el2.textContent=txt;}
 }
