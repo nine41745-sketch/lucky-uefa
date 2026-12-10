@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 3.0.3 -->
-<script>console.log("App Version: 3.0.3");</script>
+<!-- App Version: 3.0.4 -->
+<script>console.log("App Version: 3.0.4");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -827,8 +827,8 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
 .modal h3{font-size:17px;font-weight:700;color:var(--text);margin-bottom:18px;}
 .fg{margin-bottom:14px;}
 .lbl{display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;font-weight:600;}
-.inp,.sel{width:100%;padding:10px 13px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-btn);color:var(--text);font-size:14px;outline:none;transition:border-color .2s;}
-.inp:focus,.sel:focus{border-color:var(--accent);background:var(--surface);}
+.inp,select.sel{width:100%;padding:10px 13px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-btn);color:var(--text);font-size:14px;outline:none;transition:border-color .2s;}
+.inp:focus,select.sel:focus{border-color:var(--accent);background:var(--surface);}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .modal-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
 
@@ -979,7 +979,7 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
   .modal{padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-width:100vw;border-radius:20px 20px 0 0;max-height:92vh;}
   .modal-sm{width:100%;}
   .row2{grid-template-columns:1fr;}
-  .inp,.sel,.fb-textarea,.login-input,.scratch-ta,.search-inp,.qn-ta{font-size:16px!important;}
+  .inp,select.sel,.fb-textarea,.login-input,.scratch-ta,.search-inp,.qn-ta{font-size:16px!important;}
   .modal-acts{position:sticky;bottom:0;background:var(--surface);padding-top:12px;margin-top:16px;}
   .modal-acts .btn{flex:1;min-height:46px;}
   .multi-row-grid{grid-template-columns:1fr 1fr 60px 60px 28px;}
@@ -1169,6 +1169,11 @@ body,.header,.side-nav,.bottom-nav,.sum-card,.day-card,.day-detail,.chart-card,.
 .sync-btn.fb-on::after{animation:lu-ping 2.4s cubic-bezier(0,0,.2,1) infinite!important;animation-duration:2.4s!important;animation-iteration-count:infinite!important;}
 .sync-btn.fb-err::after{border-color:var(--expense);animation:lu-ping 1.2s cubic-bezier(0,0,.2,1) infinite!important;animation-duration:1.2s!important;animation-iteration-count:infinite!important;}
 .fab-add,.sn-add{animation:lu-glow 2.8s ease-in-out infinite!important;animation-duration:2.8s!important;animation-iteration-count:infinite!important;}
+/* v3.0.4 TODAY CARD — ขอบเรืองแสงกระพริบเบาๆ ตลอด */
+@keyframes lu-today{0%,100%{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent)}50%{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 6px 20px color-mix(in srgb,var(--accent) 30%,transparent)}}
+.day-card.dc-today{border:1.5px solid var(--accent);animation:lu-today 2.2s ease-in-out infinite!important;animation-duration:2.2s!important;animation-iteration-count:infinite!important;}
+.day-card.dc-today.lu-enter{animation:lu-rise .42s cubic-bezier(.2,.8,.2,1) both,lu-today 2.2s ease-in-out .42s infinite!important;}
+.dc-today .dc-title::after{content:"วันนี้";margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--accent);color:var(--on-accent);vertical-align:2px;}
 </style>
 </head>
 <body>
@@ -1309,7 +1314,7 @@ body,.header,.side-nav,.bottom-nav,.sum-card,.day-card,.day-detail,.chart-card,.
               <div class="mm-lbl">ระบบ</div>
               <button class="mm-item" onclick="openFbModal();closeMoreMenu()">☁️ ตั้งค่า Sync</button>
               <button class="mm-item" id="themeToggleBtn" onclick="toggleTheme();closeMoreMenu()">🌙 มืด</button>
-              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.3</span></button>
+              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.4</span></button>
               <button class="mm-item mm-danger" onclick="closeMoreMenu();logout()">🚪 ออกจากระบบ</button>
             </div>
           </div>
@@ -2566,7 +2571,7 @@ function buildDayRow(d,day){
   const dn=new Date(parseInt(yr)-543,parseInt(mn)-1,d).getDay();
   const remCls=rem>0?'pos':rem<0?'neg':'zero';
   const remTxt=(rem>0?'+':rem<0?'−':'')+fmt(Math.abs(rem));
-  const card=document.createElement('div');card.className='day-card';card.id=`dr-${d}`;card.onclick=()=>toggleDay(d);
+  const card=document.createElement('div');const _td=_todayThai();card.className='day-card'+(_td.monthKey===curMonth&&_td.day===d?' dc-today':'');card.id=`dr-${d}`;card.onclick=()=>toggleDay(d);
   card.innerHTML=`
     <div class="dc-top">
       <span class="arrow" id="ar-${d}">▶</span>
@@ -5199,6 +5204,10 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'3.0.4',date:'2569-12-11',time:'02:21',notes:[
+    '🐛 แก้: กดเลือกยอดคงเหลือรายวันเพื่อรวมผล แล้วป้ายยอดยืดเต็มแถวทับวันที่ — ตอนนี้ป้ายเล็กเท่าเดิม',
+    '📅 การ์ดของวันนี้มีป้าย "วันนี้" และขอบเรืองแสงกระพริบเบาๆ ตลอด หาง่ายขึ้น'
+  ]},
   {v:'3.0.3',date:'2569-12-11',time:'02:14',notes:[
     '💫 ไฟซิงค์มีวงแสงกระจายออกเป็นจังหวะตลอดเวลาตอนเชื่อมต่ออยู่ (ซิงค์ล้มเหลวจะเต้นเร็วเป็นสีแดง)',
     '✨ ปุ่ม ＋ เพิ่ม (เมนูซ้าย และปุ่มกลมบนมือถือ) เรืองแสงหายใจเข้าออกช้าๆ เองโดยไม่ต้องกด'
