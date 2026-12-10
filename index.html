@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 3.0.1 -->
-<script>console.log("App Version: 3.0.1");</script>
+<!-- App Version: 3.0.2 -->
+<script>console.log("App Version: 3.0.2");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -1125,6 +1125,18 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
 .cmp-table td,.cmp-table th{white-space:nowrap;}
 #tab-summary .table-card{overflow-x:auto;}
 @media(max-width:600px){.col-diff{display:none;}.cmp-table td,.cmp-table th{padding:8px 6px;font-size:12px;}}
+/* v3.0.2 LABEL COLOURS + ENTER MOTION */
+.dc-inc .dc-k{color:var(--income);}
+.dc-ded .dc-k{color:var(--ded);}
+.dc-nai .dc-k{color:var(--nai);}
+.dc-jen .dc-k{color:var(--jen);}
+.dc-k{font-weight:500;}
+.sum-cell:nth-child(1) .sum-lbl{color:var(--income);}
+.sum-cell:nth-child(2) .sum-lbl{color:var(--expense);}
+.sum-cell:nth-child(3) .sum-lbl{color:var(--accent);}
+.sum-lbl{font-weight:500;}
+@keyframes lu-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lu-enter{animation:lu-rise .42s cubic-bezier(.2,.8,.2,1) both;}
 /* v3.0.1 MOTION + POLISH */
 .day-empty-sub{display:block;font-size:13px;margin-top:6px;}
 @keyframes lu-fade{from{opacity:0}to{opacity:1}}
@@ -1289,7 +1301,7 @@ body,.header,.side-nav,.bottom-nav,.sum-card,.day-card,.day-detail,.chart-card,.
               <div class="mm-lbl">ระบบ</div>
               <button class="mm-item" onclick="openFbModal();closeMoreMenu()">☁️ ตั้งค่า Sync</button>
               <button class="mm-item" id="themeToggleBtn" onclick="toggleTheme();closeMoreMenu()">🌙 มืด</button>
-              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.1</span></button>
+              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.2</span></button>
               <button class="mm-item mm-danger" onclick="closeMoreMenu();logout()">🚪 ออกจากระบบ</button>
             </div>
           </div>
@@ -2048,6 +2060,7 @@ function bootApp(){
   updateCurrentDate();
   // Apply saved theme
   _initTheme();
+  window._enterArmed=true;
   const sfc=getSavedFbConfig();
   if(sfc)initFirebaseDB(sfc);
 }
@@ -2176,6 +2189,7 @@ function switchMonth(){
   // BUG-011 fix: window._selAmts (การเลือกยอดเงินหลายรายการ) ผูกกับ id/วันที่ของเดือนเดิม
   // ถ้าไม่เคลียร์ตอนสลับเดือน selCopyLine()/selHalf() จะเอายอดเงินเก่าไปจับคู่กับ item ของเดือนใหม่ผิดๆ
   clearSel();
+  window._enterArmed=true;
   renderAll();
 }
 
@@ -2239,6 +2253,7 @@ function switchTab(t){
   if(t==='summary'){renderSummary();renderPersonalMonthSummary();}
   if(t==='budget')renderBudget();
   if(t==='trends')renderTrends();
+  _playEnter();
 }
 
 function getStats(person){
@@ -2554,10 +2569,10 @@ function buildDayRow(d,day){
     <div class="dc-line">
       <span class="dc-cell dc-inc"><span class="dc-k">รับ</span> <span class="c-income">${inc>0?fmt(inc):'-'}</span></span>
       <span class="dc-cell dc-ded"><span class="dc-k">บิด</span> <span class="c-ded">${ded>0?fmt(ded):'-'}</span></span>
-      <span class="dc-cell dc-exp"><span class="dc-k">จ่าย นาย</span> ${expN>0?_amtSpan(d,'expTotal','nai',expN,'คลิกเพื่อรวมยอดรายจ่ายนายหลายวัน'):_dash}</span>
-      <span class="dc-cell dc-exp"><span class="dc-k">เจน</span> ${expJ>0?_amtSpan(d,'expTotal','jen',expJ,'คลิกเพื่อรวมยอดรายจ่ายเจนหลายวัน'):_dash}</span>
-      <span class="dc-cell dc-own"><span class="dc-k">ออกเอง นาย</span> ${personal.nai>0?_amtSpan(d,'personalTotal','nai',personal.nai,'คลิกเพื่อเลือกรวมยอดออกเองหลายวัน'):_dash}</span>
-      <span class="dc-cell dc-own"><span class="dc-k">เจน</span> ${personal.jen>0?_amtSpan(d,'personalTotal','jen',personal.jen,'คลิกเพื่อเลือกรวมยอดออกเองหลายวัน'):_dash}</span>
+      <span class="dc-cell dc-exp dc-nai"><span class="dc-k">จ่าย นาย</span> ${expN>0?_amtSpan(d,'expTotal','nai',expN,'คลิกเพื่อรวมยอดรายจ่ายนายหลายวัน'):_dash}</span>
+      <span class="dc-cell dc-exp dc-jen"><span class="dc-k">เจน</span> ${expJ>0?_amtSpan(d,'expTotal','jen',expJ,'คลิกเพื่อรวมยอดรายจ่ายเจนหลายวัน'):_dash}</span>
+      <span class="dc-cell dc-own dc-nai"><span class="dc-k">ออกเอง นาย</span> ${personal.nai>0?_amtSpan(d,'personalTotal','nai',personal.nai,'คลิกเพื่อเลือกรวมยอดออกเองหลายวัน'):_dash}</span>
+      <span class="dc-cell dc-own dc-jen"><span class="dc-k">เจน</span> ${personal.jen>0?_amtSpan(d,'personalTotal','jen',personal.jen,'คลิกเพื่อเลือกรวมยอดออกเองหลายวัน'):_dash}</span>
     </div>`;
   return card;
 }
@@ -2699,7 +2714,19 @@ function renderSummary(){
   tbody.appendChild(tot);
 }
 
-function renderAll(){renderCards();renderCharts();renderTable();renderPersonalMonthSummary();if(curTab==='summary')renderSummary();if(curTab==='budget')renderBudget();}
+function renderAll(){renderCards();renderCharts();renderTable();renderPersonalMonthSummary();if(curTab==='summary')renderSummary();if(curTab==='budget')renderBudget();
+  if(window._enterArmed){window._enterArmed=false;_playEnter();}}
+// v3.0.2: การ์ดค่อยๆ ลอยขึ้นทีละใบ — เฉพาะตอนเปิดแอป/สลับเดือน/สลับแท็บ (ไม่เล่นตอนซิงค์ จะได้ไม่กระพริบ)
+// ใส่ class ชั่วคราวแล้วถอดออก การ์ดที่สร้างใหม่ตอนซิงค์จึงไม่มี class นี้
+let _enterTimer=null;
+function _playEnter(){
+  const sec=document.getElementById('tab-'+curTab);if(!sec)return;
+  document.querySelectorAll('.lu-enter').forEach(el=>{el.classList.remove('lu-enter');el.style.animationDelay='';});
+  const els=[...sec.querySelectorAll('.sum-card,.personal-summary-card,.chart-card,.trends-chart-card,.summary-card,.card,.day-card')].filter(el=>el.getClientRects().length);
+  els.forEach((el,i)=>{el.style.animationDelay=Math.min(i,12)*35+'ms';el.classList.add('lu-enter');});
+  clearTimeout(_enterTimer);
+  _enterTimer=setTimeout(()=>document.querySelectorAll('.lu-enter').forEach(el=>{el.classList.remove('lu-enter');el.style.animationDelay='';}),1200);
+}
 
 function showModal(id){document.getElementById(id).classList.add('on');}
 function hideModal(id){document.getElementById(id).classList.remove('on');}
@@ -5164,6 +5191,10 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'3.0.2',date:'2569-12-11',time:'02:01',notes:[
+    '🎨 คำกำกับมีสีตามความหมาย: รับ = เขียว · บิด = ส้ม · นาย = น้ำเงิน · เจน = ม่วง (บนการ์ดรายวันและการ์ดสรุป รายรับ/รายจ่าย/คงเหลือ) ดูแวบเดียวรู้ว่าเป็นเงินอะไร',
+    '✨ การ์ดค่อยๆ ลอยขึ้นทีละใบตอนเปิดแอป สลับเดือน และสลับแท็บ (ตอนซิงค์ข้อมูลจะไม่ขยับ จะได้ไม่กระพริบ)'
+  ]},
   {v:'3.0.1',date:'2569-12-11',time:'01:53',notes:[
     '🔤 ตัวหนังสืออ่านชัดขึ้นทั้งธีมสว่างและมืด: ปรับสีตัวหนังสือจาง เขียว ส้ม ให้ตัดกับพื้นหลังผ่านมาตรฐาน WCAG AA (≥ 4.5:1)',
     '✨ เพิ่มภาพเคลื่อนไหว: หน้าต่างและเมนู ⋯ เลื่อนขึ้น/ค่อยๆ ปรากฏ, เปิดวันค่อยๆ เลื่อนลง, กดปุ่มมีจังหวะยุบ, สลับธีมค่อยๆ เปลี่ยนสี (ปิดให้อัตโนมัติถ้าเครื่องตั้ง "ลดภาพเคลื่อนไหว")',
