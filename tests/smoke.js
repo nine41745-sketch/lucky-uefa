@@ -204,4 +204,28 @@
     switchTab('dashboard');
   });
   test('no horizontal overflow',()=>{assert(document.documentElement.scrollWidth<=window.innerWidth+1,'scrollWidth '+document.documentElement.scrollWidth);});
+  // --- Task 5: summary card ---
+  test('one summary card',()=>{
+    assert(document.querySelectorAll('#view-nai .sum-card').length===1,'sum-card count');
+    const t=document.getElementById('nai-cSub').textContent;
+    ['3 วัน','โดนบิด','ออกเอง'].forEach(s=>assert(t.includes(s),'sub missing '+s+': '+t));
+    assert(document.getElementById('jen-cSub').textContent.includes(fmt(350)),'jen ออกเอง amount');
+  });
+  test('rem negative colour',()=>{
+    DB['2569-12'].days[1].items.push({id:9,name:'ทีวี',nai:5000,jen:0,cat:'อื่นๆ'});
+    renderCards();
+    assert(document.getElementById('nai-cRem').classList.contains('neg'),'no neg class');
+  });
+  test('cmp ids present',()=>{
+    setView('cmp');
+    ['inc','exp','rem','ded'].forEach(k=>['nai','jen'].forEach(p=>{
+      const el=document.getElementById('c-'+p+'-'+k);assert(el&&el.textContent.trim()!=='','empty c-'+p+'-'+k);
+    }));
+  });
+  test('personal summary grid',()=>{
+    const g=document.querySelector('#personalMonthSummary .personal-summary-grid');
+    assert(g&&g.children.length===4,'4 cells');
+    const cols=getComputedStyle(g).gridTemplateColumns.split(' ').length;
+    assert(cols===(window.innerWidth<=600?2:4),'cols '+cols);
+  });
 })();

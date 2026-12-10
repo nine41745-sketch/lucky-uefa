@@ -1033,6 +1033,41 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
   .header .header-title{display:none;}
 }
 
+/* SUMMARY CARD v3 */
+.sum-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:14px;}
+.sum-head{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:8px;}
+.sum-card.nai .sum-head{color:var(--nai);}.sum-card.jen .sum-head{color:var(--jen);}
+.sum-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.sum-cell{min-width:0;}
+.sum-cell+.sum-cell{border-left:1px solid var(--border);padding-left:10px;}
+.sum-lbl{font-size:12px;color:var(--text-3);margin-bottom:2px;}
+.sum-val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);overflow-wrap:anywhere;line-height:1.2;}
+.sum-val.income{color:var(--income);}.sum-val.expense{color:var(--expense);}
+.sum-val.pos{color:var(--accent);}.sum-val.neg{color:var(--expense);}
+.sum-sub{font-size:12px;color:var(--text-2);margin-top:10px;padding-top:8px;border-top:1px solid var(--border);}
+.cmp-card{padding:14px 16px 10px;}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.cmp-half+.cmp-half{border-left:1px solid var(--border);padding-left:16px;}
+.cmp-half .cmp-col-title{font-size:14px;margin-bottom:6px;}
+.cmp-half.nai .cmp-col-title{color:var(--nai);}.cmp-half.jen .cmp-col-title{color:var(--jen);}
+.cmp-line{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px;color:var(--text-2);}
+.cmp-line b{font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);}
+.cmp-line b.income{color:var(--income);}.cmp-line b.expense{color:var(--expense);}.cmp-line b.pos{color:var(--accent);}.cmp-line b.neg{color:var(--expense);}
+.personal-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media(max-width:600px){
+  .sum-val{font-size:18px;}
+  .sum-cell+.sum-cell{padding-left:8px;}
+  .cmp-grid{gap:10px;}.cmp-half+.cmp-half{padding-left:10px;}
+  .cmp-line{font-size:12px;}
+  .personal-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(min-width:601px){.personal-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;}}
+@media(min-width:901px){
+  #tab-dashboard.active{display:flex;flex-direction:column;}
+  #tab-dashboard>*{order:3;}
+  #tab-dashboard>[id^=view-]{order:1;}
+  #tab-dashboard>.dash-charts{order:2;}
+}
 </style>
 </head>
 <body>
@@ -1202,57 +1237,49 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
 
       <!-- NAI VIEW -->
       <div id="view-nai" style="display: block;">
-        <div class="cards-row">
-          <div class="card"><div class="card-label">💚 รายรับรวม (นาย)</div><div class="card-value income" id="nai-cInc">฿0</div><div class="card-sub" id="nai-cIncSub">0 วันที่มีรายรับ</div></div>
-          <div class="card"><div class="card-label">❤️ รายจ่ายรวม (นาย)</div><div class="card-value expense" id="nai-cExp">฿0</div></div>
-          <div class="card"><div class="card-label">⚖️ คงเหลือ (นาย)</div><div class="card-value pos" id="nai-cRem">฿0</div><div class="card-sub" id="nai-cDed">โดนบิด: ฿0</div></div>
-          <div class="card"><div class="card-label">📅 วันที่บันทึก</div><div class="card-value days" id="nai-cDays">0</div><div class="card-sub">วัน</div></div>
-        </div>
-        <div class="charts-row">
-          <div class="chart-card"><div class="chart-title">📊 รายรับ vs รายจ่าย (นาย) รายวัน</div><div class="chart-container"><canvas id="nai-bar" style="box-sizing: border-box; display: block; height: 220px; width: 882px;" width="1102" height="275"></canvas></div></div>
-          <div class="chart-card"><div class="chart-title">🥧 รายจ่ายแยกหมวดหมู่ (นาย)</div><div class="chart-container"><canvas id="nai-pie" style="box-sizing: border-box; display: block; height: 220px; width: 420px;" width="525" height="275"></canvas></div></div>
+        <div class="sum-card nai">
+          <div class="sum-head">👤 นาย · เดือนนี้</div>
+          <div class="sum-cells">
+            <div class="sum-cell"><div class="sum-lbl">รายรับ</div><div class="sum-val income" id="nai-cInc">฿0</div></div>
+            <div class="sum-cell"><div class="sum-lbl">รายจ่าย</div><div class="sum-val expense" id="nai-cExp">฿0</div></div>
+            <div class="sum-cell"><div class="sum-lbl">คงเหลือ</div><div class="sum-val pos" id="nai-cRem">฿0</div></div>
+          </div>
+          <div class="sum-sub" id="nai-cSub"></div>
         </div>
       </div>
 
       <!-- JEN VIEW -->
       <div id="view-jen" style="display: none;">
-        <div class="cards-row">
-          <div class="card jen-card"><div class="card-label">💜 รายรับรวม (เจน)</div><div class="card-value jen-inc" id="jen-cInc">฿0</div><div class="card-sub" id="jen-cIncSub">0 วันที่มีรายรับ</div></div>
-          <div class="card jen-card"><div class="card-label">🟣 รายจ่ายรวม (เจน)</div><div class="card-value expense" id="jen-cExp">฿0</div></div>
-          <div class="card jen-card"><div class="card-label">⚖️ คงเหลือ (เจน)</div><div class="card-value pos" id="jen-cRem">฿0</div><div class="card-sub" id="jen-cDed">โดนบิด: ฿0</div></div>
-          <div class="card jen-card"><div class="card-label">📅 วันที่บันทึก</div><div class="card-value days" id="jen-cDays">0</div><div class="card-sub">วัน</div></div>
-        </div>
-        <div class="charts-row">
-          <div class="chart-card"><div class="chart-title">📊 รายรับ vs รายจ่าย (เจน) รายวัน</div><div class="chart-container"><canvas id="jen-bar" style="box-sizing: border-box; display: block; height: 0px; width: 0px;" width="0" height="0"></canvas></div></div>
-          <div class="chart-card"><div class="chart-title">🥧 รายจ่ายแยกหมวดหมู่ (เจน)</div><div class="chart-container"><canvas id="jen-pie" style="box-sizing: border-box; display: block; height: 0px; width: 0px;" width="0" height="0"></canvas></div></div>
+        <div class="sum-card jen">
+          <div class="sum-head">👩 เจน · เดือนนี้</div>
+          <div class="sum-cells">
+            <div class="sum-cell"><div class="sum-lbl">รายรับ</div><div class="sum-val income" id="jen-cInc">฿0</div></div>
+            <div class="sum-cell"><div class="sum-lbl">รายจ่าย</div><div class="sum-val expense" id="jen-cExp">฿0</div></div>
+            <div class="sum-cell"><div class="sum-lbl">คงเหลือ</div><div class="sum-val pos" id="jen-cRem">฿0</div></div>
+          </div>
+          <div class="sum-sub" id="jen-cSub"></div>
         </div>
       </div>
 
       <!-- COMPARE VIEW -->
       <div id="view-cmp" style="display: none;">
-        <div class="cards-cmp">
-          <div class="cmp-col nai-col">
-            <div class="cmp-col-title">👤 นาย</div>
-            <div class="cmp-cards">
-              <div class="card"><div class="card-label">รายรับ</div><div class="card-value income" id="c-nai-inc">฿0</div></div>
-              <div class="card"><div class="card-label">รายจ่าย</div><div class="card-value expense" id="c-nai-exp">฿0</div></div>
-              <div class="card"><div class="card-label">คงเหลือ</div><div class="card-value pos" id="c-nai-rem">฿0</div></div>
-              <div class="card"><div class="card-label">โดนบิด</div><div class="card-value" style="color:var(--ded)" id="c-nai-ded">฿0</div></div>
+        <div class="sum-card cmp-card">
+          <div class="cmp-grid">
+            <div class="cmp-half nai">
+              <div class="cmp-col-title">👤 นาย</div>
+              <div class="cmp-line"><span>รายรับ</span><b class="income" id="c-nai-inc">฿0</b></div>
+              <div class="cmp-line"><span>รายจ่าย</span><b class="expense" id="c-nai-exp">฿0</b></div>
+              <div class="cmp-line"><span>โดนบิด</span><b class="c-ded" id="c-nai-ded">฿0</b></div>
+              <div class="cmp-line"><span>คงเหลือ</span><b class="pos" id="c-nai-rem">฿0</b></div>
+            </div>
+            <div class="cmp-half jen">
+              <div class="cmp-col-title">👩 เจน</div>
+              <div class="cmp-line"><span>รายรับ</span><b class="income" id="c-jen-inc">฿0</b></div>
+              <div class="cmp-line"><span>รายจ่าย</span><b class="expense" id="c-jen-exp">฿0</b></div>
+              <div class="cmp-line"><span>โดนบิด</span><b class="c-ded" id="c-jen-ded">฿0</b></div>
+              <div class="cmp-line"><span>คงเหลือ</span><b class="pos" id="c-jen-rem">฿0</b></div>
             </div>
           </div>
-          <div class="cmp-col jen-col">
-            <div class="cmp-col-title">👩 เจน</div>
-            <div class="cmp-cards">
-              <div class="card jen-card"><div class="card-label">รายรับ</div><div class="card-value jen-inc" id="c-jen-inc">฿0</div></div>
-              <div class="card jen-card"><div class="card-label">รายจ่าย</div><div class="card-value expense" id="c-jen-exp">฿0</div></div>
-              <div class="card jen-card"><div class="card-label">คงเหลือ</div><div class="card-value pos" id="c-jen-rem">฿0</div></div>
-              <div class="card jen-card"><div class="card-label">โดนบิด</div><div class="card-value" style="color:var(--ded)" id="c-jen-ded">฿0</div></div>
-            </div>
-          </div>
-        </div>
-        <div class="charts-cmp">
-          <div class="chart-card"><div class="chart-title">📊 รายจ่ายเปรียบเทียบรายวัน</div><div class="chart-container"><canvas id="cmp-bar" style="box-sizing: border-box; display: block; height: 220px; width: 651px;" width="814" height="275"></canvas></div></div>
-          <div class="chart-card"><div class="chart-title">🥧 รายจ่ายรวมตามหมวดหมู่</div><div class="chart-container"><canvas id="cmp-pie" style="box-sizing: border-box; display: block; height: 220px; width: 651px;" width="814" height="275"></canvas></div></div>
         </div>
       </div>
 
@@ -1286,6 +1313,24 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
             </tr></thead>
             <tbody id="tbody"><tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-3);">ยังไม่มีรายการ</td></tr></tbody>
           </table>
+        </div>
+      </div>
+      <div class="dash-charts" id="charts-nai">
+        <div class="charts-row">
+          <div class="chart-card"><div class="chart-title">📊 รายรับ vs รายจ่าย (นาย) รายวัน</div><div class="chart-container"><canvas id="nai-bar"></canvas></div></div>
+          <div class="chart-card"><div class="chart-title">🥧 รายจ่ายแยกหมวดหมู่ (นาย)</div><div class="chart-container"><canvas id="nai-pie"></canvas></div></div>
+        </div>
+      </div>
+      <div class="dash-charts" id="charts-jen" style="display:none;">
+        <div class="charts-row">
+          <div class="chart-card"><div class="chart-title">📊 รายรับ vs รายจ่าย (เจน) รายวัน</div><div class="chart-container"><canvas id="jen-bar"></canvas></div></div>
+          <div class="chart-card"><div class="chart-title">🥧 รายจ่ายแยกหมวดหมู่ (เจน)</div><div class="chart-container"><canvas id="jen-pie"></canvas></div></div>
+        </div>
+      </div>
+      <div class="dash-charts" id="charts-cmp" style="display:none;">
+        <div class="charts-cmp">
+          <div class="chart-card"><div class="chart-title">📊 รายจ่ายเปรียบเทียบรายวัน</div><div class="chart-container"><canvas id="cmp-bar"></canvas></div></div>
+          <div class="chart-card"><div class="chart-title">🥧 รายจ่ายรวมตามหมวดหมู่</div><div class="chart-container"><canvas id="cmp-pie"></canvas></div></div>
         </div>
       </div>
     </div>
@@ -2077,7 +2122,10 @@ function setView(v){
     const btn=document.getElementById('vt-'+x);
     btn.className='vt-btn'+(x===v?' '+x+'-active':'');
   });
-  ['nai','jen','cmp'].forEach(x=>document.getElementById('view-'+x).style.display=x===v?'block':'none');
+  ['nai','jen','cmp'].forEach(x=>{
+    document.getElementById('view-'+x).style.display=x===v?'block':'none';
+    const c=document.getElementById('charts-'+x);if(c)c.style.display=x===v?'block':'none';
+  });
   document.getElementById('rem-col-header').textContent=v==='jen'?'คงเหลือ เจน':v==='cmp'?'คงเหลือ':'คงเหลือ นาย';
   renderCards();renderCharts();renderTable();
 }
@@ -2146,17 +2194,13 @@ function fmtN(n){return Math.round(n||0).toLocaleString('th-TH');}
 function setEl(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
 
 function renderCards(){
-  const sN=getStats('nai'),sJ=getStats('jen');
-  setEl('nai-cInc',fmt(sN.inc));setEl('nai-cIncSub',sN.days+' วันที่มีรายรับ');setEl('nai-cExp',fmt(sN.exp));
-  const rN=document.getElementById('nai-cRem');if(rN){rN.textContent=fmt(sN.rem);rN.className='card-value '+(sN.rem>=0?'pos':'neg');}
-  setEl('nai-cDed','โดนบิด: '+fmt(sN.ded));setEl('nai-cDays',sN.days);
-  setEl('jen-cInc',fmt(sJ.inc));setEl('jen-cIncSub',sJ.days+' วันที่มีรายรับ');setEl('jen-cExp',fmt(sJ.exp));
-  const rJ=document.getElementById('jen-cRem');if(rJ){rJ.textContent=fmt(sJ.rem);rJ.className='card-value '+(sJ.rem>=0?'pos':'neg');}
-  setEl('jen-cDed','โดนบิด: '+fmt(sJ.ded));setEl('jen-cDays',sJ.days);
-  setEl('c-nai-inc',fmt(sN.inc));setEl('c-nai-exp',fmt(sN.exp));setEl('c-nai-ded',fmt(sN.ded));
-  const crN=document.getElementById('c-nai-rem');if(crN){crN.textContent=fmt(sN.rem);crN.className='card-value '+(sN.rem>=0?'pos':'neg');}
-  setEl('c-jen-inc',fmt(sJ.inc));setEl('c-jen-exp',fmt(sJ.exp));setEl('c-jen-ded',fmt(sJ.ded));
-  const crJ=document.getElementById('c-jen-rem');if(crJ){crJ.textContent=fmt(sJ.rem);crJ.className='card-value '+(sJ.rem>=0?'pos':'neg');}
+  const sN=getStats('nai'),sJ=getStats('jen'),pe=personalExpenseMonthTotals();
+  const sub=(s,own)=>s.days+' วัน · โดนบิด '+fmt(s.ded)+' · ออกเอง '+fmt(own);
+  const rem=(id,v,base)=>{const el=document.getElementById(id);if(el){el.textContent=fmt(v);el.className=base+(v>=0?'pos':'neg');}};
+  setEl('nai-cInc',fmt(sN.inc));setEl('nai-cExp',fmt(sN.exp));rem('nai-cRem',sN.rem,'sum-val ');setEl('nai-cSub',sub(sN,pe.nai));
+  setEl('jen-cInc',fmt(sJ.inc));setEl('jen-cExp',fmt(sJ.exp));rem('jen-cRem',sJ.rem,'sum-val ');setEl('jen-cSub',sub(sJ,pe.jen));
+  setEl('c-nai-inc',fmt(sN.inc));setEl('c-nai-exp',fmt(sN.exp));setEl('c-nai-ded',fmt(sN.ded));rem('c-nai-rem',sN.rem,'');
+  setEl('c-jen-inc',fmt(sJ.inc));setEl('c-jen-exp',fmt(sJ.exp));setEl('c-jen-ded',fmt(sJ.ded));rem('c-jen-rem',sJ.rem,'');
 }
 
 function destroyChart(id){if(charts[id]){try{charts[id].destroy();}catch(e){}charts[id]=null;}}
@@ -2177,7 +2221,7 @@ function mkBar(id,labels,ds){
   const th=getChartTheme();
   try{
     charts[id]=new Chart(ctx,{type:'bar',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:th.legendColor,font:{size:11,family:'Sarabun'}}}},
+      plugins:{legend:{labels:{color:th.legendColor,font:{size:11,family:'IBM Plex Sans Thai'}}}},
       scales:{x:{ticks:{color:th.tickColor,font:{size:9}},grid:{color:th.gridColor}},
         y:{ticks:{color:th.tickColor,font:{size:9},callback:v=>'฿'+fmtN(v)},grid:{color:th.gridColor}}}}});
   }catch(e){console.error('สร้างกราฟแท่ง ('+id+') ล้มเหลว:',e);}
@@ -2189,7 +2233,7 @@ function mkPie(id,labels,data,colors){
   try{
     charts[id]=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderColor:th.borderColor,borderWidth:2,hoverOffset:6}]},
       options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{labels:{color:th.legendColor,font:{size:10,family:'Sarabun'},boxWidth:10,padding:6}},
+        plugins:{legend:{labels:{color:th.legendColor,font:{size:10,family:'IBM Plex Sans Thai'},boxWidth:10,padding:6}},
           tooltip:{callbacks:{label:c=>`${CAT_EMOJI[c.label]||''} ${c.label}: ฿${fmtN(c.raw)}`}}}}});
   }catch(e){console.error('สร้างกราฟวงกลม ('+id+') ล้มเหลว:',e);}
 }
@@ -4791,8 +4835,8 @@ function renderTrends(){
         {label:'รายจ่าย นาย',data:naiData,backgroundColor:'rgba(165,180,252,.7)',borderColor:'#a5b4fc',borderWidth:1,borderRadius:4},
         {label:'รายจ่าย เจน',data:jenData,backgroundColor:'rgba(192,132,252,.7)',borderColor:'#c084fc',borderWidth:1,borderRadius:4}
       ]},options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{labels:{color:th.legendColor,font:{size:11,family:'Sarabun'}}}},
-        scales:{x:{ticks:{color:th.tickColor,font:{size:10,family:'Sarabun'}},grid:{color:th.gridColor}},
+        plugins:{legend:{labels:{color:th.legendColor,font:{size:11,family:'IBM Plex Sans Thai'}}}},
+        scales:{x:{ticks:{color:th.tickColor,font:{size:10,family:'IBM Plex Sans Thai'}},grid:{color:th.gridColor}},
           y:{ticks:{color:th.tickColor,font:{size:10},callback:v=>'฿'+fmtN(v)},grid:{color:th.gridColor}}}}});
     }catch(e){console.error('สร้างกราฟ trends-bar ล้มเหลว:',e);}
   }
