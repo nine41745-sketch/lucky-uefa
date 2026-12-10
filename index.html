@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 2.9.0 -->
-<script>console.log("App Version: 2.9.0");</script>
+<!-- App Version: 2.9.1 -->
+<script>console.log("App Version: 2.9.1");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -1241,7 +1241,7 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
         &nbsp;·&nbsp;
         <span class="last-upd" id="bkStatus" onclick="openSnapshots()" style="cursor:pointer;" title="สถานะสำรองข้อมูลรายวัน (กดเพื่อดูสำเนา)">💾 สำรอง: -</span>
       </div>
-      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.9.0</div>
+      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.9.1</div>
     </div>
     <div class="header-right">
       <select class="month-select" id="monthSel" onchange="switchMonth()"><option value="2569-06">มิถุนายน 2569</option><option value="2569-07">กรกฎาคม 2569</option><option value="2569-08">สิงหาคม 2569</option></select>
@@ -2252,7 +2252,7 @@ function _renderTableRows(){
     const day=days[d];
     if(!day)return;
     if(q){
-      const matched=(day.items||[]).filter(i=>i.name.toLowerCase().includes(q)||i.cat.toLowerCase().includes(q));
+      const matched=(day.items||[]).filter(i=>i&&(String(i.name||'').toLowerCase().includes(q)||String(i.cat||'').toLowerCase().includes(q)));
       const matchedPersonal=personalExpenseList(day).filter(i=>i.name.toLowerCase().includes(q));
       if(!matched.length&&!matchedPersonal.length)return;
       found++;
@@ -2497,7 +2497,7 @@ function renderSummary(){
   const remJ=totalIncJ-totalJ-totalDed;
   const sr=document.getElementById('summary-totals-row');
   if(sr){sr.innerHTML=`
-    <div class="card"><div class="card-label">💚 รายรับรวมทั้งเดือน</div><div class="card-value income">${fmt(totalIncN)}</div><div class="card-sub">โดนบิด: ${fmt(totalDed)}</div></div>
+    <div class="card"><div class="card-label">💚 รายรับรวมทั้งเดือน</div><div class="card-value income">${fmt(totalIncN)}</div><div class="card-sub">นาย ${fmt(totalIncN)} · เจน ${fmt(totalIncJ)} · โดนบิด: ${fmt(totalDed)}</div></div>
     <div class="card"><div class="card-label" style="color:#a5b4fc;">💸 รายจ่ายรวม นาย</div><div class="card-value expense">${fmt(totalN)}</div></div>
     <div class="card"><div class="card-label" style="color:#c084fc;">💸 รายจ่ายรวม เจน</div><div class="card-value" style="color:#c084fc;">${fmt(totalJ)}</div></div>
     <div class="card"><div class="card-label" style="color:#a5b4fc;">⚖️ คงเหลือ นาย</div><div class="card-value ${remN>=0?'pos':'neg'}">${fmt(remN)}</div></div>
@@ -2527,14 +2527,15 @@ function renderSummary(){
   const tbody=document.getElementById('cmp-tbody');tbody.innerHTML='';
   // BUG-004 fix: แยก accumulator รายรับรวมของนาย (sI) และเจน (sIJ) ออกจากกันให้ชัดเจน
   // เดิม badge "คงเหลือเจน" รวมท้ายเดือนใช้ sI (รายรับนาย) ผิด ทำให้รายรับนายไปปนกับยอดคงเหลือของเจน
-  let sI=0,sIJ=0,sN=0,sJ=0;
+  let sI=0,sIJ=0,sN=0,sJ=0,sD=0;
   sorted.forEach(d=>{
     const day=m.days[d];
+    if(!day)return;
     const expN=(day.items||[]).reduce((s,i)=>s+(i.nai||0),0);
     const expJ=(day.items||[]).reduce((s,i)=>s+(i.jen||0),0);
     const incN=day.incomeNai??day.income??0,incJ=day.incomeJen??day.income??0,ded=day.deducted||0;
     const inc=incN;
-    sI+=incN;sIJ+=incJ;sN+=expN;sJ+=expJ;
+    sI+=incN;sIJ+=incJ;sN+=expN;sJ+=expJ;sD+=ded;
     const diff=expN-expJ;
     const tr=document.createElement('tr');
     tr.innerHTML=`
@@ -2553,8 +2554,8 @@ function renderSummary(){
     <td style="color:#34d399">${fmt(sI)}</td>
     <td class="nai-val">${fmt(sN)}</td><td class="jen-val">${fmt(sJ)}</td>
     <td class="${diff>0?'diff-pos':'diff-neg'}">${diff>0?'🟢 เจนประหยัดกว่า '+fmt(diff):diff<0?'🔵 นายประหยัดกว่า '+fmt(-diff):'เท่ากัน'}</td>
-    <td><span class="badge ${(sI-sN)>=0?'badge-green':'badge-red'}">${fmt(sI-sN)}</span></td>
-    <td><span class="badge ${(sIJ-sJ)>=0?'badge-pink':'badge-red'}">${fmt(sIJ-sJ)}</span></td>`;
+    <td><span class="badge ${(sI-sN-sD)>=0?'badge-green':'badge-red'}">${fmt(sI-sN-sD)}</span></td>
+    <td><span class="badge ${(sIJ-sJ-sD)>=0?'badge-pink':'badge-red'}">${fmt(sIJ-sJ-sD)}</span></td>`;
   tbody.appendChild(tot);
 }
 
@@ -2568,7 +2569,9 @@ function openAddItem(dayNum){
   editItemCtx={dayNum,itemId:null};
   document.getElementById('itemModalTitle').textContent=`➕ เพิ่มรายการ — วันที่ ${dayNum}`;
   ['iName','iJen','iNai'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('iCat').value='อาหาร/เครื่องดื่ม';
+  // v2.9.1: ถ้าหมวด default ถูกเปลี่ยนชื่อ/ลบไปแล้ว ให้เลือกหมวดแรกที่มีอยู่แทน (เดิมช่องหมวดว่าง)
+  const _iCat=document.getElementById('iCat');
+  _iCat.value=CATS.includes('อาหาร/เครื่องดื่ม')?'อาหาร/เครื่องดื่ม':(CATS[0]||'');
   showModal('itemModal');setTimeout(()=>{document.getElementById('iName').focus();renderTplChips();},100);
 }
 function openEditItem(dayNum,itemId){
@@ -2589,6 +2592,7 @@ function saveItem(){
   const nai=validateMoneyInput(document.getElementById('iNai').value);
   if(jen===null||nai===null){alert('กรุณาใส่จำนวนเงินให้ถูกต้อง (ห้ามติดลบ)');return;}
   const cat=document.getElementById('iCat').value;
+  if(!cat){alert('กรุณาเลือกหมวดหมู่');return;}
   const day=DB[curMonth].days[editItemCtx.dayNum];
   if(editItemCtx.itemId===null){
     const maxId=(day.items||[]).reduce((m,i)=>Math.max(m,i.id),0);
@@ -2677,7 +2681,9 @@ function saveNewDay(){
   // ออกแบบไว้ (ห้าม supersede ข้อมูล live ของใครโดยไม่รู้ตัว) ทำให้การเขียนทับวันที่มีอยู่แล้วไม่เคย sync
   // ขึ้น cloud ได้เลย — นี่คือ regression ที่ต้องแก้รอบนี้
   const _ndWasExistingLive=!!_ndExistingBefore&&!_recreateGuardHas('days',_ndKey)&&!_recreateGuardHas('months',_ndMonth);
-  DB[_ndMonth].days[_ndDay]={incomeNai:incNai,incomeJen:incJen,deducted:ded,items:_ndExistingBefore?.items||[]};
+  // v2.9.1: เขียนทับวันเดิมต้องเปลี่ยนเฉพาะรายรับ/โดนบิด — เก็บ field อื่นทั้งหมดของวันเดิมไว้
+  // (items, personalExpenses, scratchTopics, svTs ฯลฯ) เดิมเก็บแค่ items ทำให้รายการออกเองและจดคร่าวๆ หายถาวร
+  DB[_ndMonth].days[_ndDay]=Object.assign({},_ndExistingBefore||{},{incomeNai:incNai,incomeJen:incJen,deducted:ded,items:_ndExistingBefore?.items||[]});
   _lsSet('bh_data2',JSON.stringify(DB));
   _lsSet('bh_save_ts',String(Date.now()));
   hideModal('addDayModal');renderAll();setTimeout(()=>expandDay(_ndDay),80);
@@ -2800,7 +2806,11 @@ function openAddMonthModal(){
   showModal('addMonthModal');
 }
 function saveNewMonth(){
-  const mn=document.getElementById('nmMonth').value,yr=document.getElementById('nmYear').value;
+  const mn=document.getElementById('nmMonth').value,yr=String(document.getElementById('nmYear').value||'').trim();
+  // v2.9.1: กันปีว่าง/ผิดรูปแบบ (เดิมได้ key เช่น "-01" แล้วเดือนเสียค้างในระบบ)
+  const _yrNum=parseInt(yr,10);
+  if(!/^\d{4}$/.test(yr)||_yrNum<2500||_yrNum>2700){alert('กรุณาใส่ปี พ.ศ. 4 หลักให้ถูกต้อง (เช่น 2569)');return;}
+  if(!/^\d{2}$/.test(mn)||!THAI_M[parseInt(mn,10)]){alert('กรุณาเลือกเดือน');return;}
   const key=`${yr}-${mn}`;
   if(DB[key]){alert('เดือนนี้มีอยู่แล้ว');return;}
   DB[key]={name:`${THAI_M[parseInt(mn)]} ${yr}`,days:{}};
@@ -4033,11 +4043,34 @@ function openSnapshots(){
     });
   }).catch(()=>{box.textContent='❌ โหลดรายการสำรองไม่สำเร็จ (อาจไม่มีสิทธิ์ใน Firebase Rules)';});
 }
+// v2.9.1: snapshot รายวันเก็บข้อมูล cloud ดิบ ซึ่งอาจมี DELETED tombstone (เดือน/วันที่ _sync.state==='deleted')
+// และ key ที่ไม่ใช่เดือนปนอยู่ — ต้องกรองทิ้งก่อนใช้เป็น DB ในเครื่อง ไม่งั้นจะแสดงเดือน "undefined"/วันว่าง ฿0
+function _liveOnlyData(raw){
+  const out={};
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+  Object.keys(raw).forEach(mo=>{
+    const m=raw[mo];
+    if(!/^\d{4}-\d{2}$/.test(mo)||!m||typeof m!=='object'||Array.isArray(m))return;
+    if(m._sync&&m._sync.state==='deleted')return;
+    const days={};
+    const src=(m.days&&typeof m.days==='object')?m.days:{};
+    Object.keys(src).forEach(dk=>{
+      const dv=src[dk];
+      if(!dv||typeof dv!=='object')return;
+      if(dv._sync&&dv._sync.state==='deleted')return;
+      days[dk]=dv;
+    });
+    out[mo]=Object.assign({},m,{days});
+  });
+  return out;
+}
 function restoreSnapshot(key){
   const db=window._fbDb;if(!db)return;
   db.ref('lucky_uefa_backups/'+key).once('value').then(s=>{
     const snap=s.val();
-    if(!snap||!snap.data||typeof snap.data!=='object'){alert('❌ ไม่พบข้อมูลในสำเนานี้');return;}
+    const live=snap&&snap.data?_liveOnlyData(snap.data):{};
+    if(!Object.keys(live).length){alert('❌ ไม่พบข้อมูลในสำเนานี้');return;}
+    snap.data=live;
     if(!confirm('กู้คืนสำเนา '+key+' ?\n(มี '+Object.keys(snap.data).length+' เดือน)\n⚠️ ข้อมูลปัจจุบันจะถูกแทนที่ ระบบจะเก็บสำเนา "ก่อนกู้คืน" ไว้ให้ก่อน'))return;
     const d=new Date(),p=n=>String(n).padStart(2,'0');
     const preKey='pre_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());
@@ -4983,6 +5016,12 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'2.9.1',date:'2569-12-11',time:'17:48',notes:[
+    '🛡️ เพิ่มวันที่มีอยู่แล้วแบบ "เขียนทับ" จะไม่ลบรายการออกเองและจดคร่าวๆ ของวันนั้นอีกต่อไป (เปลี่ยนเฉพาะรายรับ/โดนบิด)',
+    '🧮 หน้าสรุป: ยอดคงเหลือแถว "รวมทั้งเดือน" หักยอดโดนบิดแล้ว ตรงกับผลรวมรายวัน และการ์ดรายรับแสดงของนายและเจนแยกกัน',
+    '💾 กู้คืนสำเนารายวัน: กรองเดือน/วันที่ถูกลบออกก่อน ไม่ขึ้นเดือน "undefined" หรือวันว่าง ฿0',
+    '🔧 กันปีว่างตอนเพิ่มเดือนใหม่, เลือกหมวดหมู่ที่มีอยู่จริงเมื่อหมวด default ถูกเปลี่ยนชื่อ, ช่องค้นหาไม่ error เมื่อรายการไม่มีหมวด'
+  ]},
   {v:'2.9.0',date:'2569-11-30',time:'17:45',notes:[
     '📊 ส่งออกเป็น CSV: ปุ่ม 📊 CSV ที่แถบด้านบน (และเมนู ⋯ บนมือถือ) เลือกส่งออกเฉพาะเดือนนี้หรือทุกเดือน ได้ไฟล์ภาษาไทยเปิดใน Excel / Google Sheets ได้ทันที หนึ่งแถวต่อหนึ่งรายการ (รายรับ รายจ่าย ออกเอง โดนบิด) ไม่เปลี่ยนข้อมูลหรือสูตรเดิม'
   ]},
