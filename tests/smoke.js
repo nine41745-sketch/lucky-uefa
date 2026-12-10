@@ -1,0 +1,114 @@
+// Browser smoke suite for index.html. Evaluate this file inside the app page
+// (Browser pane / devtools), then:  await __runSmoke()  → {width, passed, failed:[...]}
+// Viewport-specific tests declare {width:375|768|1280}; they only run when
+// window.innerWidth matches that bucket (resize the viewport, then run again).
+(function(){
+  // ---------- mock Firebase RTDB + Chart ----------
+  const TS_VALUE=9e12;
+  let tree={};const listeners={};
+  const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+  const resolveTs=v=>{if(v&&typeof v==='object'){if(v['.sv']==='timestamp')return TS_VALUE;const o=Array.isArray(v)?[]:{};for(const k in v)o[k]=resolveTs(v[k]);return o;}return v;};
+  const norm=p=>String(p||'').split('/').filter(Boolean);
+  const getP=p=>norm(p).reduce((o,k)=>o==null?undefined:o[k],tree);
+  const setP=(p,v)=>{const ks=norm(p);if(!ks.length){tree=v||{};return;}let o=tree;ks.slice(0,-1).forEach(k=>{if(typeof o[k]!=='object'||o[k]===null)o[k]={};o=o[k];});if(v===null||v===undefined)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=v;};
+  const snap=p=>({val:()=>{const v=getP(p);return v===undefined?null:clone(v);},key:norm(p).pop()||null});
+  const fireAll=()=>Object.keys(listeners).forEach(p=>(listeners[p]||[]).slice().forEach(cb=>cb(snap(p))));
+  function ref(p){p=norm(p).join('/');return{
+    child:c=>ref(p+'/'+c),
+    push:()=>({key:'k'+Math.random().toString(36).slice(2,10)}),
+    on:(e,cb)=>{(listeners[p]=listeners[p]||[]).push(cb);cb(snap(p));return cb;},
+    off:()=>{delete listeners[p];},
+    once:()=>Promise.resolve(snap(p)),
+    set:v=>{setP(p,resolveTs(clone(v)));return Promise.resolve();},
+    update:v=>{Object.keys(v).forEach(k=>setP(p+'/'+k,resolveTs(clone(v[k]))));return Promise.resolve();},
+    remove:()=>{setP(p,null);return Promise.resolve();},
+    transaction:fn=>{const r=fn(snap(p).val());if(r===undefined)return Promise.resolve({committed:false,snapshot:snap(p)});setP(p,resolveTs(clone(r)));return Promise.resolve({committed:true,snapshot:snap(p)});}
+  };}
+  window.__installMockFirebase=function(){
+    tree={};Object.keys(listeners).forEach(k=>delete listeners[k]);
+    window.firebase={database:Object.assign(()=>({ref}),{ServerValue:{TIMESTAMP:{'.sv':'timestamp'}}}),initializeApp:()=>({}),auth:()=>({signOut(){},onAuthStateChanged(){}})};
+    window._fbApp=window._fbApp||{};
+    if(typeof window.Chart==='undefined'||window.Chart.__mock){
+      const C=function(ctx,cfg){this.ctx=ctx;this.config=cfg;};C.prototype.destroy=function(){};C.__mock=true;window.Chart=C;
+    }
+  };
+  window.__mockTree=()=>tree;
+  window.__fireRemote=function(mutator){mutator(tree);fireAll();};
+
+  // ---------- fixture ----------
+  window.__fixture=function(){
+    return {
+      '2569-12':{name:'ธันวาคม 2569',updatedAt:1,days:{
+        1:{incomeNai:1200,incomeJen:900,deducted:100,svTs:5,updatedAt:1,
+           items:[{id:1,name:'ข้าวเที่ยง',nai:120,jen:80,cat:'อาหาร/เครื่องดื่ม'},{id:2,name:'น้ำมันรถ',nai:500,jen:0,cat:'ค่าน้ำมันรถยนต์'}],
+           personalExpenses:[{id:1,name:'ครีม',person:'jen',amount:350}],
+           scratchTopics:[{title:'โลตัส',nai:'50',jen:''}]},
+        2:{incomeNai:800,incomeJen:800,deducted:0,svTs:5,updatedAt:1,
+           items:[{id:1,name:'Shopee รายการยาวมาก '.repeat(6).slice(0,120),nai:0,jen:450,cat:'ช้อปปิ้ง/ออนไลน์'}]},
+        5:{incomeNai:1500,incomeJen:1000,deducted:200,svTs:5,updatedAt:1,
+           items:[{id:1,name:'อาหารแมว',nai:300,jen:123456,cat:'ของใช้สัตว์เลี้ยง'}]}
+      }},
+      '2569-11':{name:'พฤศจิกายน 2569',updatedAt:1,days:{3:{incomeNai:100,incomeJen:100,deducted:0,items:[],svTs:5,updatedAt:1}}}
+    };
+  };
+  window.__boot=function(db){
+    window.__installMockFirebase();
+    db=db||window.__fixture();
+    tree={lucky_uefa:clone(db)};
+    document.querySelectorAll('.overlay.on').forEach(el=>el.classList.remove('on'));
+    try{clearSel();}catch(e){}
+    const si=document.getElementById('searchInp');if(si)si.value='';
+    window._dataState='ok';
+    try{initCats();}catch(e){}
+    DB=clone(db);curMonth='2569-12';viewPerson='nai';
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('mainApp').style.display='block';
+    initFirebaseDB({});
+    setView('nai');buildMonthSel();renderAll();
+  };
+
+  // ---------- helpers ----------
+  window.__withDate=function(iso,fn){
+    const Real=Date;const fixed=new Real(iso).getTime();
+    function D(...a){return a.length?new Real(...a):new Real(fixed);}
+    D.now=()=>fixed;D.UTC=Real.UTC;D.parse=Real.parse;D.prototype=Real.prototype;
+    window.Date=D;try{return fn();}finally{window.Date=Real;}
+  };
+  const selTotal=()=>(window._selAmts||[]).reduce((s,x)=>s+x.val,0);
+  const visible=el=>!!el&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0;
+  const bucket=w=>w<=600?375:w<=900?768:1280;
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  function assert(c,msg){if(!c)throw new Error(msg||'assertion failed');}
+  window.__h={selTotal,visible,assert,sleep};
+
+  // ---------- registry ----------
+  const tests=[];
+  window.test=function(name,fn,opts){tests.push({name,fn,opts:opts||{}});};
+  window.__runSmoke=async function(filter){
+    const w=bucket(window.innerWidth);const failed=[];let passed=0,skipped=0;
+    for(const t of tests){
+      if(filter&&!t.name.includes(filter))continue;
+      if(t.opts.width&&t.opts.width!==w){skipped++;continue;}
+      try{window.__boot();await sleep(30);await t.fn();passed++;}
+      catch(e){failed.push(t.name+': '+(e&&e.message));}
+    }
+    window.__boot();
+    return {width:w,passed,skipped,failed};
+  };
+
+  // ================= TESTS =================
+  // --- Task 1 baseline ---
+  test('renders days',()=>{assert(document.querySelectorAll('[id^="dr-"]').length===3,'expected 3 day rows');});
+  test('summary numbers',()=>{assert(document.getElementById('nai-cRem').textContent===fmt(getStats('nai').rem),'nai-cRem mismatch');});
+  test('select sums',()=>{
+    document.getElementById('amt-1-expTotal-nai').click();
+    document.getElementById('amt-5-expTotal-nai').click();
+    assert(selTotal()===620+300,'selection total '+selTotal());
+  });
+  test('add item modal',()=>{
+    openAddItem(1);
+    assert(document.getElementById('itemModal').classList.contains('on'),'modal not open');
+    assert(document.getElementById('iCat').value!=='','category empty');
+  });
+  test('toggle day',()=>{toggleDay(1);assert(document.getElementById('ir-1').classList.contains('open'),'not open');});
+})();
