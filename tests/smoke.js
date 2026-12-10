@@ -111,4 +111,29 @@
     assert(document.getElementById('iCat').value!=='','category empty');
   });
   test('toggle day',()=>{toggleDay(1);assert(document.getElementById('ir-1').classList.contains('open'),'not open');});
+
+  // --- Task 2: tokens + theme ---
+  test('theme migration runs once',()=>{
+    _lsSet('bh_theme','dark');_lsRemove('bh_theme_v3');
+    _migrateThemeV3();applyTheme(_lsGet('bh_theme')||'light');
+    assert(!document.body.classList.contains('dark-mode'),'should be light after migration');
+    assert(_lsGet('bh_theme_v3')==='1','flag not set');
+    applyTheme('dark');_migrateThemeV3();applyTheme(_lsGet('bh_theme'));
+    assert(document.body.classList.contains('dark-mode'),'user dark choice not kept');
+    applyTheme('light');
+  });
+  test('tokens applied',()=>{
+    applyTheme('light');
+    assert(getComputedStyle(document.body).backgroundColor==='rgb(246, 247, 251)','light bg '+getComputedStyle(document.body).backgroundColor);
+    applyTheme('dark');
+    const dark=getComputedStyle(document.body).backgroundColor;
+    applyTheme('light');
+    assert(dark==='rgb(15, 17, 21)','dark bg '+dark);
+  });
+  test('chart theme follows',()=>{
+    applyTheme('light');const a=getChartTheme().tickColor;
+    applyTheme('dark');const b=getChartTheme().tickColor;
+    applyTheme('light');
+    assert(a!==b,'tick colour identical in both themes');
+  });
 })();
