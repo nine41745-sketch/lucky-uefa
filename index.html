@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 2.9.1 -->
-<script>console.log("App Version: 2.9.1");</script>
+<!-- App Version: 2.9.2 -->
+<script>console.log("App Version: 2.9.2");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -1241,7 +1241,7 @@ body.light-mode [style*="color:#c084fc"] { color:#7e22ce !important; }
         &nbsp;·&nbsp;
         <span class="last-upd" id="bkStatus" onclick="openSnapshots()" style="cursor:pointer;" title="สถานะสำรองข้อมูลรายวัน (กดเพื่อดูสำเนา)">💾 สำรอง: -</span>
       </div>
-      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.9.1</div>
+      <div class="version-badge" onclick="openChangelog()" title="ดูประวัติเวอร์ชัน" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #f59e0b;font-size:11px;font-weight:600;color:#fde68a;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,.3);transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow=&#39;0 0 20px rgba(245,158,11,.55)&#39;;this.style.transform=&#39;translateY(-1px)&#39;" onmouseout="this.style.boxShadow=&#39;0 0 12px rgba(245,158,11,.3)&#39;;this.style.transform=&#39;none&#39;">🏷️ v2.9.2</div>
     </div>
     <div class="header-right">
       <select class="month-select" id="monthSel" onchange="switchMonth()"><option value="2569-06">มิถุนายน 2569</option><option value="2569-07">กรกฎาคม 2569</option><option value="2569-08">สิงหาคม 2569</option></select>
@@ -1868,12 +1868,91 @@ function saveDay(monthKey,dayNum,onSettled){
     window._fbSettingsRef.child('lastUpdatedMs').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});
   }
 }
-// Full push สำหรับ bulk operations (import, restore)
-function _fbPushAll(){
-  if(!window._fbRef)return;
-  window._fbRef.set(DB)
-    .then(()=>updateSyncBadge('ok'))
-    .catch(()=>updateSyncBadge('err'));
+// v2.9.2: กู้คืน/นำเข้าแบบ "ชนะข้ามเครื่อง" (authoritative restore)
+// เดิมใช้ _fbRef.set(DB) ซึ่งทำให้เดือน/วันที่ไม่อยู่ในข้อมูลที่กู้คืน "หายไปเฉยๆ" (absent) — เครื่องอื่นที่เปิดค้าง
+// อยู่จะตีความว่า "local มี แต่ cloud ไม่มี = ของใหม่ที่ยังไม่ sync" แล้ว push ข้อมูลเก่ากลับขึ้นมา ทำให้การกู้คืน
+// ถูกย้อนบางส่วน ตอนนี้:
+//  (1) เดือน/วันที่มีบน cloud แต่ไม่อยู่ในข้อมูลที่กู้คืน -> เขียน DELETED tombstone (เครื่องอื่นจะลบตามทันที)
+//  (2) ทุกวันที่กู้คืน -> svTs = เวลา server ใหม่ + updatedAt ใหม่ + _sync live (เครื่องอื่นเห็นว่า remote ใหม่กว่า
+//      จึงรับข้อมูลที่กู้คืนแทนการ push ของเก่าทับ)
+//  (3) ล้าง recreate guard / in-flight / scratch state ค้างทั้งหมดในเครื่องนี้ (bump epoch กัน callback เก่ามาทับ)
+// คืน Promise<boolean> — true เมื่อ cloud รับข้อมูลแล้ว (หรือไม่ได้เชื่อมต่อ cloud: เก็บเฉพาะในเครื่อง)
+function _resetSyncStateForRestore(){
+  ['days','months'].forEach(t=>{
+    const keys=new Set([
+      ...Object.keys((window._recreateGuard&&window._recreateGuard[t])||{}),
+      ...Object.keys((window._recreateInFlight&&window._recreateInFlight[t])||{})
+    ]);
+    keys.forEach(k=>{
+      window._recreateEpoch[t][k]=(window._recreateEpoch[t][k]||0)+1;
+      delete window._recreateInFlight[t][k];
+      delete window._recreateLatestContent[t][k];
+    });
+    window._recreateGuard[t]={};
+  });
+  _persistRecreateGuard();
+  const scratchKeys=new Set();
+  [window._scratchTimers,window._scratchDirty,window._scratchRetryCount,window._scratchUnsynced,window._scratchRevision,window._scratchInFlight].forEach(m=>{
+    if(m)Object.keys(m).forEach(k=>scratchKeys.add(k));
+  });
+  scratchKeys.forEach(k=>_scratchCleanupKey(k,true));
+}
+function _buildRestoreTree(current,restored,nowMs){
+  const TS=firebase.database.ServerValue.TIMESTAMP;
+  const tomb=()=>({_sync:{state:'deleted',deleteId:_genDeleteId(),deletedAt:TS}});
+  const isDeleted=v=>!!(v&&v._sync&&v._sync.state==='deleted');
+  const cur=(current&&typeof current==='object'&&!Array.isArray(current))?current:{};
+  const out={};
+  // คง key ที่ไม่ใช่เดือนไว้ตามเดิม (ไม่ใช่ข้อมูลของเรา)
+  Object.keys(cur).forEach(k=>{if(!/^\d{4}-\d{2}$/.test(k))out[k]=cur[k];});
+  Object.keys(restored).forEach(mo=>{
+    const m=restored[mo];
+    const curDays=(cur[mo]&&!isDeleted(cur[mo])&&cur[mo].days)||{};
+    const days={};
+    Object.keys(m.days||{}).forEach(dk=>{
+      const prevGen=curDays[dk]&&curDays[dk]._sync&&!isDeleted(curDays[dk])&&curDays[dk]._sync.generation;
+      days[dk]=Object.assign({},m.days[dk],{updatedAt:nowMs,svTs:TS,_sync:{state:'live',generation:prevGen||_genDeleteId()}});
+    });
+    Object.keys(curDays).forEach(dk=>{
+      if(!days[dk]&&!isDeleted(curDays[dk]))days[dk]=tomb();
+      else if(!days[dk])days[dk]=curDays[dk];
+    });
+    out[mo]=Object.assign({},m,{days,updatedAt:nowMs,_sync:{state:'live'}});
+  });
+  Object.keys(cur).forEach(mo=>{
+    if(!/^\d{4}-\d{2}$/.test(mo)||out[mo])return;
+    out[mo]=isDeleted(cur[mo])?cur[mo]:tomb();
+  });
+  return out;
+}
+function _fbRestoreAll(restored){
+  const nowMs=Date.now();
+  const live=_liveOnlyData(restored);
+  // local: ใช้ข้อมูลที่กู้คืน (เฉพาะ LIVE) พร้อม updatedAt เดียวกับที่จะเขียนขึ้น cloud
+  Object.keys(live).forEach(mo=>{
+    live[mo].updatedAt=nowMs;
+    Object.keys(live[mo].days).forEach(dk=>{
+      const d=Object.assign({},live[mo].days[dk],{updatedAt:nowMs});
+      delete d.svTs;delete d._sync;
+      live[mo].days[dk]=d;
+    });
+    delete live[mo]._sync;
+  });
+  _resetSyncStateForRestore();
+  clearSel();
+  DB=live;
+  _lsSet('bh_data2',JSON.stringify(DB));
+  _lsSet('bh_save_ts',String(nowMs));
+  if(!window._fbRef)return Promise.resolve(true);
+  updateSyncBadge('connecting');
+  return window._fbRef.transaction(current=>_buildRestoreTree(current,live,nowMs),undefined,false)
+    .then(r=>{
+      if(!r.committed)throw new Error('restore transaction not committed');
+      updateSyncBadge('ok');
+      if(window._fbSettingsRef)window._fbSettingsRef.child('lastUpdatedMs').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});
+      return true;
+    })
+    .catch(e=>{console.error('Restore to cloud failed — data kept in localStorage',e);updateSyncBadge('err');return false;});
 }
 // BUG-007 fix: แยกให้ชัดเจนระหว่าง 5 สถานะ — (A) เพิ่งติดตั้งใหม่จริงๆ ยังไม่มี local data เลย,
 // (B) localStorage มี key อยู่แต่ parse JSON ไม่ได้ (เสีย/corrupt), (C) มี local data ปกติ,
@@ -4076,12 +4155,11 @@ function restoreSnapshot(key){
     const preKey='pre_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());
     return _bkWrite(preKey,JSON.parse(JSON.stringify(DB)),false).then(ok=>{
       if(!ok&&!confirm('⚠️ เก็บสำเนา "ก่อนกู้คืน" ไม่สำเร็จ ยังจะกู้คืนต่อไหม?'))return;
-      DB=snap.data;
-      _lsSet('bh_data2',JSON.stringify(DB));
-      _fbPushAll();
-      buildMonthSel();renderAll();
-      hideModal('snapModal');hideModal('fbModal');
-      alert('✅ กู้คืนสำเนา '+key+' สำเร็จ');
+      return _fbRestoreAll(snap.data).then(cloudOk=>{
+        buildMonthSel();renderAll();
+        hideModal('snapModal');hideModal('fbModal');
+        alert(cloudOk?'✅ กู้คืนสำเนา '+key+' สำเร็จ':'⚠️ กู้คืนในเครื่องนี้แล้ว แต่ส่งขึ้น Cloud ไม่สำเร็จ กรุณาตรวจการเชื่อมต่อแล้วกู้คืนอีกครั้ง');
+      });
     });
   }).catch(()=>alert('❌ กู้คืนไม่สำเร็จ'));
 }
@@ -4523,12 +4601,11 @@ function restoreFromBackup(){
     const restored=JSON.parse(backup);
     const months=Object.keys(restored).length;
     if(!confirm(`กู้คืนข้อมูลสำรองล่าสุด?\n(มี ${months} เดือน)\n⚠️ ข้อมูลปัจจุบันจะถูกแทนที่`))return;
-    DB=restored;
-    _lsSet('bh_data2',JSON.stringify(DB));
-    _fbPushAll(); // Restore ทั้งหมด → full push
-    buildMonthSel();renderAll();
-    hideModal('fbModal');
-    alert('✅ กู้คืนข้อมูลสำเร็จ!');
+    _fbRestoreAll(restored).then(cloudOk=>{
+      buildMonthSel();renderAll();
+      hideModal('fbModal');
+      alert(cloudOk?'✅ กู้คืนข้อมูลสำเร็จ!':'⚠️ กู้คืนในเครื่องนี้แล้ว แต่ส่งขึ้น Cloud ไม่สำเร็จ กรุณาตรวจการเชื่อมต่อแล้วกู้คืนอีกครั้ง');
+    });
   }catch(e){alert('❌ ไม่สามารถกู้คืนได้: '+e.message);}
 }
 // ─────────────────────────────────────────────────────────────────
@@ -4699,11 +4776,10 @@ function importData(e){
         return;
       }
       if(!confirm(`นำเข้าข้อมูล ${Object.keys(imported).length} เดือน?\n⚠️ ข้อมูลปัจจุบันจะถูกแทนที่ทั้งหมด`))return;
-      DB=imported;
-      _lsSet('bh_data2',JSON.stringify(DB));
-      _fbPushAll(); // Import ทั้งหมด → full push
-      buildMonthSel();renderAll();
-      alert('✅ นำเข้าข้อมูลสำเร็จ!');
+      _fbRestoreAll(imported).then(cloudOk=>{
+        buildMonthSel();renderAll();
+        alert(cloudOk?'✅ นำเข้าข้อมูลสำเร็จ!':'⚠️ นำเข้าในเครื่องนี้แล้ว แต่ส่งขึ้น Cloud ไม่สำเร็จ กรุณาตรวจการเชื่อมต่อแล้วนำเข้าอีกครั้ง');
+      });
     }catch(err){
       alert('❌ ไฟล์ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
     }
@@ -5016,6 +5092,9 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'2.9.2',date:'2569-12-11',time:'17:51',notes:[
+    '🔁 กู้คืนสำเนา / กู้คืนข้อมูลสำรอง / นำเข้า JSON ตอนนี้ "ชนะข้ามเครื่อง" แล้ว: เดือนหรือวันที่ไม่อยู่ในข้อมูลที่กู้คืนจะถูกทำเครื่องหมายว่าลบบน Cloud ทำให้เครื่องอื่นที่เปิดค้างอยู่ลบตาม ไม่ดันข้อมูลเก่ากลับขึ้นมาอีก และแจ้งเตือนถ้าส่งขึ้น Cloud ไม่สำเร็จ'
+  ]},
   {v:'2.9.1',date:'2569-12-11',time:'17:48',notes:[
     '🛡️ เพิ่มวันที่มีอยู่แล้วแบบ "เขียนทับ" จะไม่ลบรายการออกเองและจดคร่าวๆ ของวันนั้นอีกต่อไป (เปลี่ยนเฉพาะรายรับ/โดนบิด)',
     '🧮 หน้าสรุป: ยอดคงเหลือแถว "รวมทั้งเดือน" หักยอดโดนบิดแล้ว ตรงกับผลรวมรายวัน และการ์ดรายรับแสดงของนายและเจนแยกกัน',
