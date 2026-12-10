@@ -430,4 +430,18 @@
     renderAll();
     assert(!document.querySelector('#tab-dashboard .day-card.lu-enter'),'cards animated on sync');
   });
+  // --- v3.0.3 ambient glow ---
+  test('sync light pulses on its own when connected',()=>{
+    updateSyncBadge('ok');
+    const cs=getComputedStyle(document.getElementById('fbBtn'),'::after');
+    assert(cs.animationName==='lu-ping','sync ring '+cs.animationName);
+    assert(cs.animationIterationCount==='infinite','not looping '+cs.animationIterationCount);
+    updateSyncBadge('off');
+    assert(getComputedStyle(document.getElementById('fbBtn'),'::after').animationName==='none','pulses while off');
+  });
+  test('add buttons glow on their own',()=>{
+    ['#fabAdd','.sn-add'].forEach(s=>{const cs=getComputedStyle(document.querySelector(s));
+      assert(cs.animationName==='lu-glow',s+' '+cs.animationName);
+      assert(cs.animationIterationCount==='infinite',s+' not looping');});
+  });
 })();

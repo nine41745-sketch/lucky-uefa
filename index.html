@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 3.0.2 -->
-<script>console.log("App Version: 3.0.2");</script>
+<!-- App Version: 3.0.3 -->
+<script>console.log("App Version: 3.0.3");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -1161,6 +1161,14 @@ body,.header,.side-nav,.bottom-nav,.sum-card,.day-card,.day-detail,.chart-card,.
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
 }
+/* v3.0.3 AMBIENT GLOW — ขยับเองตลอด (เรืองแสงอย่างเดียว ไม่เลื่อนตำแหน่ง จึงยังเล่นแม้เครื่องตั้งลดภาพเคลื่อนไหว) */
+@keyframes lu-ping{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(1.75);opacity:0}}
+@keyframes lu-glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent),0 4px 14px color-mix(in srgb,var(--accent) 25%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent),0 6px 22px color-mix(in srgb,var(--accent) 55%,transparent)}}
+.sync-btn{position:relative;}
+.sync-btn::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--income);opacity:0;pointer-events:none;animation:none;}
+.sync-btn.fb-on::after{animation:lu-ping 2.4s cubic-bezier(0,0,.2,1) infinite!important;animation-duration:2.4s!important;animation-iteration-count:infinite!important;}
+.sync-btn.fb-err::after{border-color:var(--expense);animation:lu-ping 1.2s cubic-bezier(0,0,.2,1) infinite!important;animation-duration:1.2s!important;animation-iteration-count:infinite!important;}
+.fab-add,.sn-add{animation:lu-glow 2.8s ease-in-out infinite!important;animation-duration:2.8s!important;animation-iteration-count:infinite!important;}
 </style>
 </head>
 <body>
@@ -1301,7 +1309,7 @@ body,.header,.side-nav,.bottom-nav,.sum-card,.day-card,.day-detail,.chart-card,.
               <div class="mm-lbl">ระบบ</div>
               <button class="mm-item" onclick="openFbModal();closeMoreMenu()">☁️ ตั้งค่า Sync</button>
               <button class="mm-item" id="themeToggleBtn" onclick="toggleTheme();closeMoreMenu()">🌙 มืด</button>
-              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.2</span></button>
+              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.3</span></button>
               <button class="mm-item mm-danger" onclick="closeMoreMenu();logout()">🚪 ออกจากระบบ</button>
             </div>
           </div>
@@ -5191,6 +5199,10 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'3.0.3',date:'2569-12-11',time:'02:14',notes:[
+    '💫 ไฟซิงค์มีวงแสงกระจายออกเป็นจังหวะตลอดเวลาตอนเชื่อมต่ออยู่ (ซิงค์ล้มเหลวจะเต้นเร็วเป็นสีแดง)',
+    '✨ ปุ่ม ＋ เพิ่ม (เมนูซ้าย และปุ่มกลมบนมือถือ) เรืองแสงหายใจเข้าออกช้าๆ เองโดยไม่ต้องกด'
+  ]},
   {v:'3.0.2',date:'2569-12-11',time:'02:01',notes:[
     '🎨 คำกำกับมีสีตามความหมาย: รับ = เขียว · บิด = ส้ม · นาย = น้ำเงิน · เจน = ม่วง (บนการ์ดรายวันและการ์ดสรุป รายรับ/รายจ่าย/คงเหลือ) ดูแวบเดียวรู้ว่าเป็นเงินอะไร',
     '✨ การ์ดค่อยๆ ลอยขึ้นทีละใบตอนเปิดแอป สลับเดือน และสลับแท็บ (ตอนซิงค์ข้อมูลจะไม่ขยับ จะได้ไม่กระพริบ)'
