@@ -444,4 +444,24 @@
       assert(cs.animationName==='lu-glow',s+' '+cs.animationName);
       assert(cs.animationIterationCount==='infinite',s+' not looping');});
   });
+  // --- v3.0.4 selected badge size + today card ---
+  test('selected day balance stays badge-sized',()=>{
+    const b=document.querySelector('#dr-1 .dc-rem');const w0=b.getBoundingClientRect().width;
+    b.click();
+    const w1=b.getBoundingClientRect().width,tw=document.querySelector('#dr-1 .dc-title').getBoundingClientRect().width;
+    clearSel();
+    assert(Math.abs(w1-w0)<4,'badge grew '+w0+' -> '+w1);
+    assert(tw>60,'title squeezed '+tw);
+  });
+  test('today card glows on its own',()=>{
+    const orig=_todayThai;
+    _todayThai=()=>({monthKey:curMonth,day:2});
+    try{renderAll();
+      const c=document.getElementById('dr-2');
+      assert(c.classList.contains('dc-today'),'no dc-today');
+      assert(!document.getElementById('dr-1').classList.contains('dc-today'),'wrong day marked');
+      const cs=getComputedStyle(c);
+      assert(cs.animationName.split(',').map(s=>s.trim()).includes('lu-today'),'anim '+cs.animationName);
+    }finally{_todayThai=orig;renderAll();}
+  });
 })();
