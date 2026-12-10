@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 3.0.0 -->
-<script>console.log("App Version: 3.0.0");</script>
+<!-- App Version: 3.0.1 -->
+<script>console.log("App Version: 3.0.1");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -624,9 +624,9 @@ window.addEventListener('pageshow',()=>{
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
   --bg:#f6f7fb;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#eef2ff;--border:#e5e7eb;--border-2:#d1d5db;
-  --text:#1f2937;--text-2:#64748b;--text-3:#94a3b8;
+  --text:#1f2937;--text-2:#4b5563;--text-3:#5b6472;
   --accent:#4338ca;--accent-2:#6366f1;--accent-soft:#eef2ff;--on-accent:#ffffff;
-  --income:#059669;--income-soft:#ecfdf5;--expense:#e11d48;--expense-soft:#fff1f2;--ded:#d97706;--ded-soft:#fffbeb;
+  --income:#047857;--income-soft:#ecfdf5;--expense:#e11d48;--expense-soft:#fff1f2;--ded:#b45309;--ded-soft:#fffbeb;
   --nai:#4338ca;--nai-soft:#eef2ff;--jen:#9333ea;--jen-soft:#faf5ff;
   --shadow:0 1px 3px rgba(0,0,0,.06);--shadow-lg:0 10px 30px rgba(15,23,42,.12);
   --overlay:rgba(15,23,42,.45);
@@ -635,7 +635,7 @@ window.addEventListener('pageshow',()=>{
 }
 body.dark-mode{
   --bg:#0f1115;--surface:#171a21;--surface-2:#1e222b;--surface-3:#1f2140;--border:#262a33;--border-2:#333845;
-  --text:#e5e7eb;--text-2:#a1a1aa;--text-3:#71717a;
+  --text:#e5e7eb;--text-2:#c4c4cc;--text-3:#9ca3af;
   --accent:#818cf8;--accent-2:#818cf8;--accent-soft:#1f2140;--on-accent:#0f1115;
   --income:#34d399;--income-soft:#0f2a22;--expense:#fb7185;--expense-soft:#2d1419;--ded:#fbbf24;--ded-soft:#2a2210;
   --nai:#a5b4fc;--nai-soft:#1f2140;--jen:#d8b4fe;--jen-soft:#2a1a3d;
@@ -731,8 +731,6 @@ button,input,select,textarea{font-family:inherit;}
 .btn-success{background:var(--income-soft);color:var(--income);}.btn-success:hover{border-color:var(--income);}
 .btn-warning{background:var(--ded-soft);color:var(--ded);}.btn-warning:hover{border-color:var(--ded);}
 .btn-logout{background:transparent;color:var(--text-2);border-color:var(--border);}.btn-logout:hover{color:var(--expense);border-color:var(--expense);}
-.btn-firebase{background:var(--surface-2);color:var(--text);border-color:var(--border);}
-.btn-firebase.fb-on{background:var(--income-soft);color:var(--income);border-color:transparent;}
 .btn-sm{padding:5px 9px;font-size:12px;border-radius:8px;}
 #fbStatus{font-size:14px;line-height:1;cursor:default;}
 .theme-toggle{background:transparent;border:1px solid var(--border);border-radius:999px;color:var(--text-2);padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
@@ -774,8 +772,6 @@ button,input,select,textarea{font-family:inherit;}
 .table-title{font-size:14px;font-weight:600;color:var(--text);}
 table{width:100%;border-collapse:collapse;}
 thead th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--text-3);background:var(--surface-2);border-bottom:1px solid var(--border);}
-tbody tr.day-row{border-bottom:1px solid var(--border);cursor:pointer;}
-tbody tr.day-row:hover{background:var(--surface-2);}
 tbody td{padding:11px 14px;font-size:14px;vertical-align:middle;}
 #tab-dashboard .table-card table{min-width:990px;}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;}
@@ -785,8 +781,6 @@ tbody td{padding:11px 14px;font-size:14px;vertical-align:middle;}
 .badge-pink{background:var(--jen-soft);color:var(--jen);}
 
 /* ITEMS */
-.items-row{display:none;}.items-row.open{display:table-row;}
-.items-wrap{background:var(--surface-2);padding:10px 16px 14px;border-bottom:1px solid var(--border);}
 .items-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
 .items-meta{font-size:12px;color:var(--text-2);font-weight:500;}
 .item-row{display:flex;align-items:center;padding:7px 10px;border-radius:10px;gap:8px;}
@@ -968,14 +962,12 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
   .card{padding:12px;border-radius:14px;}
   .card-value{font-size:19px;}
   .btn{min-height:40px;-webkit-tap-highlight-color:transparent;}
-  .btn-hide-mobile{display:none!important;}
   .btn-sm{min-height:32px;padding:6px 10px;}
   .month-select{max-width:160px;min-height:38px;}
   .vt-btn{min-height:36px;padding:6px 10px;font-size:12px;}
   .tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;}
   .tab-btn{flex-shrink:0;min-height:40px;font-size:13px;}
   .table-card{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-  .items-wrap{padding:8px;}
   .item-row{flex-wrap:wrap;justify-content:space-between;padding:8px 6px;gap:4px;border-bottom:1px solid var(--border);}
   .item-name{width:100%;flex:auto;font-weight:600;}
   .item-cat,.item-nai,.item-jen,.item-acts{width:auto;}
@@ -1133,6 +1125,30 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
 .cmp-table td,.cmp-table th{white-space:nowrap;}
 #tab-summary .table-card{overflow-x:auto;}
 @media(max-width:600px){.col-diff{display:none;}.cmp-table td,.cmp-table th{padding:8px 6px;font-size:12px;}}
+/* v3.0.1 MOTION + POLISH */
+.day-empty-sub{display:block;font-size:13px;margin-top:6px;}
+@keyframes lu-fade{from{opacity:0}to{opacity:1}}
+@keyframes lu-pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes lu-sheet{from{opacity:.4;transform:translateY(32px)}to{opacity:1;transform:none}}
+@keyframes lu-slide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.overlay.on{animation:lu-fade .18s ease-out;}
+.overlay.on .modal{animation:lu-pop .22s cubic-bezier(.2,.8,.2,1);}
+.more-menu.on{animation:lu-pop .18s cubic-bezier(.2,.8,.2,1);transform-origin:top right;}
+.more-backdrop.on{animation:lu-fade .18s ease-out;}
+.day-detail.open.anim{animation:lu-slide .2s ease-out;}
+#selBar.on{animation:lu-sheet .22s cubic-bezier(.2,.8,.2,1);}
+body,.header,.side-nav,.bottom-nav,.sum-card,.day-card,.day-detail,.chart-card,.card,.modal,.more-menu{transition:background-color .25s,border-color .2s,color .25s,box-shadow .2s;}
+.btn,.day-add,.fab-add,.bn-item,.sn-item,.mm-item,.vt-btn,.tab-btn,.amt-btn,.icon-btn,.sync-btn{transition:transform .12s ease,background-color .15s,color .15s,border-color .15s,box-shadow .15s;}
+.btn:active,.day-add:active,.bn-item:active,.sn-item:active,.mm-item:active,.vt-btn:active,.amt-btn:active,.icon-btn:active,.sync-btn:active{transform:scale(.96);}
+.bn-item.active .bn-ic{animation:lu-pop .2s ease-out;}
+@media(hover:hover){.day-card:hover{box-shadow:0 4px 14px rgba(15,23,42,.08);}}
+@media(max-width:600px){
+  .overlay.on .modal,.more-menu.on{animation-name:lu-sheet;}
+  body:has(#selBar.on) #qnFab{display:none!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+}
 </style>
 </head>
 <body>
@@ -1273,7 +1289,7 @@ body.dark-mode .c4{background:#1e1b4b;color:#a5b4fc;}body.dark-mode .c5{backgrou
               <div class="mm-lbl">ระบบ</div>
               <button class="mm-item" onclick="openFbModal();closeMoreMenu()">☁️ ตั้งค่า Sync</button>
               <button class="mm-item" id="themeToggleBtn" onclick="toggleTheme();closeMoreMenu()">🌙 มืด</button>
-              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.0</span></button>
+              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.1</span></button>
               <button class="mm-item mm-danger" onclick="closeMoreMenu();logout()">🚪 ออกจากระบบ</button>
             </div>
           </div>
@@ -2031,8 +2047,7 @@ function bootApp(){
   // Show today's date
   updateCurrentDate();
   // Apply saved theme
-  _migrateThemeV3();
-  applyTheme(_lsGet('bh_theme')||'light');
+  _initTheme();
   const sfc=getSavedFbConfig();
   if(sfc)initFirebaseDB(sfc);
 }
@@ -2347,8 +2362,14 @@ function _syncSelWithDom(){
   });
   updateSelBar();
 }
+// ไม่มีเดือนให้แสดง (เช่น ลบเดือนสุดท้าย)
+function _renderNoMonth(){
+  const tbody=document.getElementById('tbody');
+  if(tbody)tbody.innerHTML='<div class="day-empty">📭 ไม่มีข้อมูล<span class="day-empty-sub">กด ⋯ › เพิ่มเดือนใหม่ เพื่อเริ่มต้น</span></div>';
+  const ml=document.getElementById('monthLabel');if(ml)ml.textContent='';
+}
 function _renderTableRows(){
-  const m=DB[curMonth];if(!m)return;
+  const m=DB[curMonth];if(!m){_renderNoMonth();return;}
   document.getElementById('monthLabel').textContent=DB[curMonth].name;
   const days=m.days||{};
   const sorted=Object.keys(days).map(Number).sort((a,b)=>a-b);
@@ -2594,7 +2615,7 @@ function buildItemsRow(d,day){
 
 function toggleDay(d){
   const ir=document.getElementById(`ir-${d}`),ar=document.getElementById(`ar-${d}`);
-  const o=ir.classList.contains('open');ir.classList.toggle('open',!o);ar.classList.toggle('open',!o);
+  const o=ir.classList.contains('open');ir.classList.toggle('open',!o);ir.classList.toggle('anim',!o);ar.classList.toggle('open',!o);
   if(o){clearSel();}else{setTimeout(()=>renderScratchTopics(d),20);}
 }
 function expandDay(d){document.getElementById(`ir-${d}`)?.classList.add('open');document.getElementById(`ar-${d}`)?.classList.add('open');setTimeout(()=>renderScratchTopics(d),20);}
@@ -3804,9 +3825,7 @@ function deleteCurrentMonth(){
   buildMonthSel();
   if(!curMonth){
     // Fix 5: Empty state เมื่อลบเดือนสุดท้าย
-    const tbody=document.getElementById('tbody');
-    if(tbody)tbody.innerHTML='<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--text-3);font-size:15px;">📭 ไม่มีข้อมูล<br><span style="font-size:13px;margin-top:8px;display:block;">กดปุ่ม 📅 เดือนใหม่ เพื่อเริ่มต้น</span></td></tr>';
-    const ml=document.getElementById('monthLabel');if(ml)ml.textContent='';
+    _renderNoMonth();
     Object.keys(charts).forEach(k=>{try{charts[k].destroy();}catch(e){}});charts={};
   } else {
     renderAll();
@@ -4048,7 +4067,7 @@ function getSavedFbConfig(){try{return JSON.parse(_lsGet('fb_config'));}catch(e)
 
 function updateSyncBadge(state){
   const el=document.getElementById('fbStatus');if(!el)return;
-  const map={off:'',connecting:'⏳',ok:'🟢',err:'🔴'};
+  const map={off:'☁️',connecting:'⏳',ok:'🟢',err:'🔴'};
   const tip={off:'ไม่ได้ซิงค์',connecting:'กำลังเชื่อมต่อ...',ok:'ซิงค์แล้ว ✓',err:'ซิงค์ล้มเหลว — ตรวจสอบ Firebase Rules'};
   el.textContent=map[state]||'';el.title=tip[state]||'';
   const btn=document.getElementById('fbBtn');if(!btn)return;
@@ -4849,6 +4868,11 @@ function _migrateThemeV3(){
   _lsSet('bh_theme','light');
   _lsSet('bh_theme_v3','1');
 }
+// เรียกตอนเปิดแอป: ย้ายธีมครั้งเดียว แล้วใช้ค่าที่บันทึกไว้
+function _initTheme(){
+  _migrateThemeV3();
+  applyTheme(_lsGet('bh_theme')||'light');
+}
 function applyTheme(theme){
   const isLight=theme!=='dark';
   document.body.classList.toggle('dark-mode',!isLight);
@@ -5140,6 +5164,14 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'3.0.1',date:'2569-12-11',time:'01:53',notes:[
+    '🔤 ตัวหนังสืออ่านชัดขึ้นทั้งธีมสว่างและมืด: ปรับสีตัวหนังสือจาง เขียว ส้ม ให้ตัดกับพื้นหลังผ่านมาตรฐาน WCAG AA (≥ 4.5:1)',
+    '✨ เพิ่มภาพเคลื่อนไหว: หน้าต่างและเมนู ⋯ เลื่อนขึ้น/ค่อยๆ ปรากฏ, เปิดวันค่อยๆ เลื่อนลง, กดปุ่มมีจังหวะยุบ, สลับธีมค่อยๆ เปลี่ยนสี (ปิดให้อัตโนมัติถ้าเครื่องตั้ง "ลดภาพเคลื่อนไหว")',
+    '📭 ลบเดือนสุดท้ายแล้ว ข้อความ "ไม่มีข้อมูล" แสดงเป็นกรอบเรียบร้อย',
+    '☁️ ปุ่มซิงค์แสดงไอคอน ☁️ ตอนยังไม่ได้ตั้งค่า (เดิมเป็นวงกลมว่าง)',
+    '📝 บนมือถือ ตอนเลือกยอดอยู่ ปุ่ม Quick Notes จะหลบไปก่อน ไม่ถูกแถบเลือกยอดบัง',
+    '🧹 ลบ CSS เก่าที่ไม่ได้ใช้แล้ว'
+  ]},
   {v:'3.0.0',date:'2569-12-11',time:'01:27',notes:[
     '🎨 หน้าตาใหม่ทั้งแอป: ธีมสว่าง สะอาด ฟอนต์ IBM Plex Sans Thai ตัวเลขเรียงตรงกัน (เปิดครั้งแรกจะสลับเป็นธีมสว่างให้ 1 ครั้ง)',
     '🧭 หัวเว็บกระชับ: เลือกเดือน + นาย/เจน/เทียบ + จุดสถานะซิงค์ ส่วนปุ่มอื่นย้ายไปไว้ในเมนู ⋯ (แบ่งกลุ่ม เดือน / ข้อมูล / ระบบ)',
