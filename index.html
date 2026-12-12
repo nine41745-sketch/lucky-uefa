@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ลัคกี้&amp;ยูฟ่า Dashboard</title>
-<!-- App Version: 3.0.4 -->
-<script>console.log("App Version: 3.0.4");</script>
+<!-- App Version: 3.0.5 -->
+<script>console.log("App Version: 3.0.5");</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
 <script>
 // ── v2.7.8: safe localStorage ───────────────────────────────────
@@ -1253,7 +1253,7 @@ body,.header,.side-nav,.bottom-nav,.sum-card,.day-card,.day-detail,.chart-card,.
     <div class="login-title">ลัคกี้ &amp; ยูฟ่า</div>
     <div class="login-sub" id="loginSub">ระบบบันทึกรายรับ–รายจ่าย</div>
     <div class="pwd-wrap">
-      <input type="password" class="login-input" id="pwdInput" name="lucky-uefa-pwd-field" autocomplete="new-password" readonly onfocus="this.removeAttribute(&#39;readonly&#39;)" placeholder="ใส่รหัสผ่าน" onkeydown="if(event.key===&#39;Enter&#39;)doLogin()">
+      <input type="password" class="login-input" id="pwdInput" name="lucky-uefa-pwd-field" autocomplete="new-password" readonly onfocus="this.removeAttribute(&#39;readonly&#39;)" placeholder="ใส่ PIN 6 หลัก" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="pinInput(this)" onkeydown="if(event.key===&#39;Enter&#39;)doLogin()">
       <button type="button" class="pwd-toggle" onclick="togglePwd()" id="pwdEye" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
     </div>
     <button class="login-btn" id="loginBtn" onclick="doLogin()">🔓 เข้าสู่ระบบ</button>
@@ -1314,7 +1314,7 @@ body,.header,.side-nav,.bottom-nav,.sum-card,.day-card,.day-detail,.chart-card,.
               <div class="mm-lbl">ระบบ</div>
               <button class="mm-item" onclick="openFbModal();closeMoreMenu()">☁️ ตั้งค่า Sync</button>
               <button class="mm-item" id="themeToggleBtn" onclick="toggleTheme();closeMoreMenu()">🌙 มืด</button>
-              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.4</span></button>
+              <button class="mm-item" onclick="openChangelog();closeMoreMenu()">🏷️ ประวัติเวอร์ชัน <span class="faint" id="mmVersion">v3.0.5</span></button>
               <button class="mm-item mm-danger" onclick="closeMoreMenu();logout()">🚪 ออกจากระบบ</button>
             </div>
           </div>
@@ -2134,9 +2134,17 @@ function togglePwd(){
   if(inp.type==="password"){inp.type="text";eye.textContent="🙈";}
   else{inp.type="password";eye.textContent="👁️";}
 }
+// v3.0.5: PIN 6 หลัก — กรองเหลือแต่ตัวเลข พิมพ์ครบ 6 หลักแล้วส่งตรวจเองทันที ไม่ต้องกดปุ่ม
+const PIN_LEN=6;
+function pinInput(inp){
+  const v=inp.value.replace(/\D/g,'').slice(0,PIN_LEN);
+  if(v!==inp.value)inp.value=v;
+  if(v.length===PIN_LEN)doLogin();
+}
 function doLogin(){
   const pwd=document.getElementById('pwdInput').value;
   const btn=document.getElementById('loginBtn');
+  if(btn.disabled)return; // กันส่งซ้ำระหว่างรอผลตรวจ
   const errEl=document.getElementById('loginErr');
   if(!pwd){errEl.textContent='❌ กรุณากรอกรหัสผ่าน';errEl.style.display='block';setTimeout(()=>errEl.style.display='none',3000);return;}
   btn.textContent='⏳ กำลังเข้าสู่ระบบ...';btn.disabled=true;
@@ -5204,6 +5212,9 @@ function saveItemAsTemplate(e){
 // หมายเหตุ: เวอร์ชันก่อนหน้า (จนถึง 2.6.2) ไม่ได้บันทึก "เวลา" ที่แก้จริงไว้ตอนนั้น มีแค่วันที่
 // ตั้งแต่ 2.6.3 เป็นต้นไป ให้ใส่ time (HH:MM ตามเวลาไทย) จริงทุกครั้งที่บั๊มเวอร์ชัน
 const CHANGELOG=[
+  {v:'3.0.5',date:'2569-12-12',time:'15:31',notes:[
+    '🔢 หน้าเข้าสู่ระบบเป็น PIN 6 หลัก: มือถือขึ้นแป้นตัวเลข พิมพ์ครบ 6 หลักแล้วเข้าระบบเองทันทีไม่ต้องกดปุ่ม (ปุ่มเข้าสู่ระบบและ Enter ยังใช้ได้)'
+  ]},
   {v:'3.0.4',date:'2569-12-11',time:'02:21',notes:[
     '🐛 แก้: กดเลือกยอดคงเหลือรายวันเพื่อรวมผล แล้วป้ายยอดยืดเต็มแถวทับวันที่ — ตอนนี้ป้ายเล็กเท่าเดิม',
     '📅 การ์ดของวันนี้มีป้าย "วันนี้" และขอบเรืองแสงกระพริบเบาๆ ตลอด หาง่ายขึ้น'
