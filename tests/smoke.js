@@ -464,4 +464,20 @@
       assert(cs.animationName.split(',').map(s=>s.trim()).includes('lu-today'),'anim '+cs.animationName);
     }finally{_todayThai=orig;renderAll();}
   });
+  // --- v3.0.5 PIN auto-login ---
+  test("pin field auto-logs in at 6 digits",()=>{
+    const inp=document.getElementById("pwdInput");
+    assert(inp.getAttribute("inputmode")==="numeric","no numeric keypad");
+    assert(inp.maxLength===6,"maxlength "+inp.maxLength);
+    const prev=window._fbAuth;const calls=[];
+    window._fbAuth={signInWithEmailAndPassword:(e,p)=>{calls.push(p);return new Promise(()=>{});}};
+    const btn=document.getElementById("loginBtn");
+    try{
+      const type=v=>{inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));};
+      type("12a34");assert(inp.value==="1234","non-digits kept: "+inp.value);
+      type("12345");assert(calls.length===0,"submitted early");
+      type("123456");assert(calls.length===1&&calls[0]==="123456","calls "+JSON.stringify(calls));
+      type("123456");assert(calls.length===1,"double submit");
+    }finally{window._fbAuth=prev;inp.value="";btn.disabled=false;btn.textContent="🔓 เข้าสู่ระบบ";}
+  });
 })();
