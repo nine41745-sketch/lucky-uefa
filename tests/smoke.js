@@ -464,20 +464,64 @@
       assert(cs.animationName.split(',').map(s=>s.trim()).includes('lu-today'),'anim '+cs.animationName);
     }finally{_todayThai=orig;renderAll();}
   });
-  // --- v3.0.5 PIN auto-login ---
-  test("pin field auto-logs in at 6 digits",()=>{
-    const inp=document.getElementById("pwdInput");
-    assert(inp.getAttribute("inputmode")==="numeric","no numeric keypad");
-    assert(inp.maxLength===6,"maxlength "+inp.maxLength);
-    const prev=window._fbAuth;const calls=[];
-    window._fbAuth={signInWithEmailAndPassword:(e,p)=>{calls.push(p);return new Promise(()=>{});}};
-    const btn=document.getElementById("loginBtn");
-    try{
-      const type=v=>{inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));};
-      type("12a34");assert(inp.value==="1234","non-digits kept: "+inp.value);
-      type("12345");assert(calls.length===0,"submitted early");
-      type("123456");assert(calls.length===1&&calls[0]==="123456","calls "+JSON.stringify(calls));
-      type("123456");assert(calls.length===1,"double submit");
-    }finally{window._fbAuth=prev;inp.value="";btn.disabled=false;btn.textContent="🔓 เข้าสู่ระบบ";}
-  });
+  // --- v3.0.6 segmented PIN login ---
+  const withLogin=async(fn)=>{
+    const ls=document.getElementById("loginScreen"),ma=document.getElementById("mainApp");
+    const prev=window._fbAuth;const calls=[];let settle=null;
+    window._fbAuth={signInWithEmailAndPassword:(e,p)=>{calls.push(p);return new Promise((res,rej)=>{settle={res,rej};});}};
+    ls.style.display="flex";ma.style.display="none";pinClear();
+    try{await fn({calls,settle:()=>settle});}
+    finally{window._fbAuth=prev;try{_loginBusy=false;_pinBusy(false);}catch(e){}pinClear(false);
+      document.getElementById("pinRow").classList.remove("pin-err","pin-show");document.getElementById("loginErr").style.display="none";
+      ls.style.display="none";ma.style.display="block";}
+  };
+  const boxes=()=>Array.from(document.querySelectorAll("#pinRow .pin-box"));
+  const typeKey=ch=>{const b=document.activeElement;b.value=b.value+ch;b.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText",data:ch}));};
+  test("pin login has 6 numeric boxes and no unlock button",()=>withLogin(async()=>{
+    const bs=boxes();assert(bs.length===6,"boxes "+bs.length);
+    bs.forEach(b=>assert(b.getAttribute("inputmode")==="numeric","not numeric"));
+    assert(!document.getElementById("loginBtn"),"old unlock button still there");
+    assert(document.activeElement===bs[0],"first box not focused");
+    assert(document.querySelector("#pwdEye svg"),"eye is not an svg icon");
+  }));
+  test("pin typing advances, filters, and auto-submits",()=>withLogin(async({calls})=>{
+    const bs=boxes();
+    typeKey("1");assert(document.activeElement===bs[1],"no advance");
+    typeKey("x");assert(bs[1].value===""&&document.activeElement===bs[1],"non-digit kept");
+    "23456".split("").forEach((c,i)=>{if(i<4)assert(calls.length===0,"early submit");typeKey(c);});
+    assert(calls.length===1&&calls[0]==="123456","calls "+JSON.stringify(calls));
+    assert(bs.every(b=>b.disabled),"boxes not locked while checking");
+    const st=document.getElementById("loginStatus");
+    assert(__h.visible(st)&&/กำลังเข้าสู่ระบบ/.test(st.textContent),"no checking status");
+    assert(st.querySelector(".pin-spin"),"no spinner");
+  }));
+  test("pin backspace moves back",()=>withLogin(async()=>{
+    const bs=boxes();typeKey("1");typeKey("2");typeKey("3");
+    bs[3].dispatchEvent(new KeyboardEvent("keydown",{key:"Backspace",bubbles:true,cancelable:true}));
+    assert(bs[2].value===""&&document.activeElement===bs[2],"backspace did not go back");
+    assert(bs[0].value==="1"&&bs[1].value==="2","earlier digits lost");
+  }));
+  test("pin paste fills all six",()=>withLogin(async({calls})=>{
+    const dt=new DataTransfer();dt.setData("text/plain","65-43 21");
+    boxes()[0].dispatchEvent(new ClipboardEvent("paste",{clipboardData:dt,bubbles:true,cancelable:true}));
+    assert(calls.length===1&&calls[0]==="654321","calls "+JSON.stringify(calls));
+  }));
+  test("pin wrong code shakes, clears, refocuses",()=>withLogin(async({calls,settle})=>{
+    "999999".split("").forEach(typeKey);assert(calls.length===1,"not submitted");
+    settle().rej({code:"auth/wrong-password"});await sleep(20);
+    const row=document.getElementById("pinRow");
+    assert(row.classList.contains("pin-err"),"no error state");
+    assert(getComputedStyle(row).animationName==="lu-shake","anim "+getComputedStyle(row).animationName);
+    assert(__h.visible(document.getElementById("loginErr")),"no error text");
+    await sleep(700);
+    const bs=boxes();
+    assert(bs.every(b=>b.value===""&&!b.disabled),"not cleared/unlocked");
+    assert(document.activeElement===bs[0],"first box not refocused");
+    assert(!row.classList.contains("pin-err"),"error state stuck");
+  }));
+  test("pin show/hide toggle",()=>withLogin(async()=>{
+    const eye=document.getElementById("pwdEye"),row=document.getElementById("pinRow");
+    eye.click();assert(row.classList.contains("pin-show")&&eye.getAttribute("aria-pressed")==="true","not shown");
+    eye.click();assert(!row.classList.contains("pin-show")&&eye.getAttribute("aria-pressed")==="false","not hidden");
+  }));
 })();
